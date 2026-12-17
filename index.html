@@ -82,7 +82,12 @@ footer{border-top:1px solid var(--linha);text-align:center;color:var(--cinza);pa
 footer b{color:var(--prata);letter-spacing:2px}footer b i{color:var(--vermelho2);font-style:normal}
 .whats-flutua{position:fixed;right:18px;bottom:18px;z-index:20;background:#25d366;color:#fff;text-decoration:none;font-weight:900;padding:14px 20px;border-radius:999px;box-shadow:0 14px 32px rgba(0,0,0,.45)}
 @media(max-width:680px){.grade{grid-template-columns:1fr}.topo nav a:not(.cta){display:none}form{padding:22px}}
-.nome-topo{min-width:0}.nome-topo img{width:158px;max-width:42vw;height:auto;display:block}.marca img{width:40px;height:auto;flex:none}</style>
+.nome-topo{min-width:0}.nome-topo img{width:158px;max-width:42vw;height:auto;display:block}.marca img{width:40px;height:auto;flex:none}.role{display:flex;flex-direction:column;align-items:center;gap:6px;margin:44px auto 6px;color:var(--prata);text-decoration:none;font-size:16px;font-weight:700;text-align:center}
+.role small{color:var(--cinza);font-weight:600;font-size:13.5px}
+.role .seta{width:34px;height:54px;border:2px solid #55565f;border-radius:20px;position:relative;margin-top:4px}
+.role .seta:after{content:"";position:absolute;left:50%;top:9px;width:7px;height:7px;margin-left:-4.5px;border-right:3px solid var(--vermelho2);border-bottom:3px solid var(--vermelho2);transform:rotate(45deg);animation:desce 1.6s ease-in-out infinite}
+@keyframes desce{0%{transform:rotate(45deg) translate(0,0);opacity:1}60%{transform:rotate(45deg) translate(9px,9px);opacity:.15}100%{transform:rotate(45deg) translate(0,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.role .seta:after{animation:none}}</style>
 </head>
 <body>
 <header class="topo"><div class="topo-in">
