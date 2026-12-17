@@ -114,7 +114,7 @@ footer b{color:var(--prata);letter-spacing:2px}footer b i{color:var(--vermelho2)
 <section class="secao" id="precos">
 <div class="rotulo">Preço fechado</div>
 <h2>Quanto custa arrumar seu celular?</h2>
-<p class="sub">Escolha o aparelho, o serviço e a qualidade da peça. O valor final aparece na hora, sem surpresa: peça, mão de obra qualificada, garantia de 90 dias, capinha e película de brinde, busca e entrega na região.</p>
+<p class="sub">Escolha o aparelho, o serviço e a qualidade da peça. O valor final aparece na hora, sem surpresa: peça, mão de obra qualificada, garantia de 90 dias, capinha e película de brinde e taxa de busca e entrega calculada pelo seu bairro, mostrada antes de fechar.</p>
 <div class="passos-preco"><span id="passo1" class="on">1 · Aparelho</span><span id="passo2">2 · Serviço</span><span id="passo3">3 · Qualidade e preço</span></div>
 <div class="rotulo-preco">Qual aparelho você quer arrumar?</div>
 <input id="busca-aparelho" type="search" placeholder="Digite: iPhone 11, Galaxy A54, Redmi 13C, Moto G84..." autocomplete="off"><div class="ajuda-modelo"><button type="button" onclick="abrirAjudaModelo()">Não sei o modelo do meu celular</button></div>
@@ -129,6 +129,36 @@ footer b{color:var(--prata);letter-spacing:2px}footer b i{color:var(--vermelho2)
 <div id="etapa-qualidade" class="oculto">
 <div class="rotulo-preco" id="titulo-qualidade">Escolha a qualidade</div>
 <div class="grade-qualidades" id="grade-qualidades"></div>
+</div>
+<style>
+.fechamento{margin-top:26px;background:linear-gradient(155deg,#1d1d1d,#090909);border:1px solid #e30613;border-radius:20px;padding:22px;color:#eee;box-sizing:border-box}
+.fechamento h3{color:#fff;margin:0 0 6px;font-size:20px}
+.fechamento .fech-nota{color:#cfcfcf;margin:0 0 6px;line-height:1.55;font-size:14px}
+.fech-grade{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.fechamento label{display:block;margin:16px 0 7px;font-weight:700;font-size:14px;color:#fff}
+.fechamento input,.fechamento select{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #4a4a4a;background:#0d0d0d;color:#fff;font-size:16px;outline:none}
+.fechamento input:focus,.fechamento select:focus{border-color:#e30613;box-shadow:0 0 0 3px rgba(227,6,19,.35)}
+.resumo-desloc{margin-top:18px;border:1px dashed #e30613;border-radius:14px;padding:14px 16px;color:#eee;line-height:1.6;background:rgba(227,6,19,.07)}
+.resumo-desloc strong{color:#fff;white-space:nowrap}
+.taxa-linha{color:#ffb3b8;font-weight:700;margin:8px 0 0;line-height:1.5}
+.taxa-linha strong{color:#fff;white-space:nowrap}
+@media(max-width:680px){.fech-grade{grid-template-columns:1fr}.fechamento{padding:18px 16px}}
+</style>
+<div class="fechamento oculto" id="fechamento">
+<h3>Fechar o serviço: seus dados e endereço</h3>
+<p class="fech-nota">Preencha para já deixar tudo pronto: buscamos e entregamos no seu endereço, com a taxa de deslocamento calculada pelo bairro e mostrada antes de fechar. Se preferir só o orçamento agora, pode enviar sem endereço.</p>
+<div class="fech-grade">
+<div><label for="cli-nome">Seu nome</label><input id="cli-nome" type="text" placeholder="Ex.: Maria Silva" autocomplete="name"></div>
+<div><label for="cli-whats">Seu WhatsApp</label><input id="cli-whats" type="tel" placeholder="Ex.: (31) 99999-9999" autocomplete="tel"></div>
+<div><label for="cli-cidade">Cidade</label><select id="cli-cidade"><option value="">Selecione a cidade</option><option>Coronel Fabriciano</option><option>Timóteo</option><option>Ipatinga</option><option>Santana do Paraíso</option><option>Outra localidade</option></select></div>
+<div><label for="cli-bairro">Bairro</label><select id="cli-bairro"><option value="">Selecione primeiro a cidade</option></select></div>
+<div class="oculto" id="cli-bairro-outro-wrap"><label for="cli-bairro-outro">Nome do bairro</label><input id="cli-bairro-outro" type="text" placeholder="Digite o bairro"></div>
+<div><label for="cli-rua">Rua / avenida</label><input id="cli-rua" type="text" placeholder="Ex.: Rua das Flores" autocomplete="street-address"></div>
+<div><label for="cli-numero">Número</label><input id="cli-numero" type="text" placeholder="Ex.: 123"></div>
+<div><label for="cli-complemento">Complemento (opcional)</label><input id="cli-complemento" type="text" placeholder="Ex.: casa, apartamento 201"></div>
+<div><label for="cli-referencia">Ponto de referência (opcional)</label><input id="cli-referencia" type="text" placeholder="Ex.: perto da padaria"></div>
+</div>
+<div class="resumo-desloc" id="cli-resumo">Selecione a cidade e o bairro para ver a taxa de deslocamento.</div>
 </div>
 </section>
 <main>
@@ -255,6 +285,123 @@ const campo=(rotulo,valor)=>'*'+rotulo+':* '+valor;
 function montarMsg(blocos,pergunta){return '🔺 *APEX 031 — Pedido de orçamento*\n\n'+blocos.join('\n\n')+(pergunta?'\n\n'+pergunta:'');}
 const linkWA=msg=>'https://wa.me/5531920087911?text='+encodeURIComponent(msg);
 const FECHO_SERVICO='Pode confirmar a disponibilidade e o prazo para eu fechar o serviço?';
+// Deslocamento por raio em km (distâncias aproximadas por bairro, estimativas a confirmar).
+// Faixas: 0-3 km R$ 5; 3-6 km R$ 8; 6-10 km R$ 10 (Fabriciano e Timóteo);
+// Timóteo 10-14 km R$ 15 e acima de 14 km R$ 20; Ipatinga 10-15 km R$ 20 e 15-20 km R$ 25;
+// Santana do Paraíso R$ 30; além disso, a combinar. Outro bairro: taxa a confirmar.
+const BAIRROS={
+'Coronel Fabriciano':[['Alipinho e região',1],['Melo Viana',2],['Senador Melo Viana',2.5],['Santa Terezinha',3],['Caladinho',3],['Centro',3.5],['Giovannini',3.5],['Padre Rocha',3.5],['Santa Cruz',4],['São Domingos',4],['Floresta',4],['Judith Bhering',4],['São José',4],['Surinan',4.5],['Bom Jesus',4.5],['Amaro Lanari',5],['Mangueiras',5],['Silvio Pereira',5],['JK',5],['Santa Helena',5],['Recanto Verde',5.5],['Caladão',6],['Morada do Vale',6],['Piedade',6],['Tranquilão',6],['Universitário',6.5],['Belvedere',7],['Ponte Nova',7],['Nova Esperança',7],['Aparecida do Norte',8],['Contente',8],['Córrego Alto',9]],
+'Timóteo':[['Centro',6],['Centro Norte',6],['Vila dos Técnicos',6],['Centro Sul',6.5],['Funcionários',6.5],['Timotinho',6.5],['Acesita',7],['Ana Rita',7],['John Kennedy',7],['Olaria',7],['São José',7],['Sul',7],['João XXIII',7.5],['Primavera',7.5],['São Cristóvão',7.5],['Liberdade',7.5],['Timirim',8],['Bromélias',8],['Novo Horizonte',8],['Quitandinha',8],['Santa Cecília',8],['Santa Maria',8],['Serenata',8],['Ana Moura',8],['Bela Vista',8],['Esplanada',8],['Imbaúbas',8],['Nova Esperança',8],['Santa Helena',8],['São Pedro',8],['Vila Celeste',8],['Vista Alegre',8.5],['Eldorado',8.5],['Novo Tempo',8.5],['Floresta',8.5],['Industrial',8.5],['Mangueiras',8.5],['Planalto',8.5],['Santa Rita',8.5],['Cachoeira do Vale',9],['Limoeiro',9],['Petrópolis',9],['Recanto Verde',9],['Vale Verde',9],['Alegre',9],['Cruzeirinho',9],['Gameleira',9],['Grota',9],['Itaúna',9],['Jardim Vitória',9],['Licuri',9],['Paraíso',9],['Pedra Linda',9],['Setor 7',9],['Vale do Sol',9],['Nossa Senhora das Graças',9],['Macuco',10],['Cava Grande',10],['Distrito Industrial',10.5],['Fazenda Boa Vista',11],['Alphaville',15],['Recanto do Sossego',15]],
+'Ipatinga':[['Horto',11],['Centro',12],['Imbaúbas',12],['Ferroviários',12],['Caravelas',13],['Ideal',13],['Jardim Panorama',13],['Vila Militar',13],['Canaã',14],['Iguaçu',14],['Novo Cruzeiro',14],['Bom Retiro',14],['Tiradentes',14],['Vila Ipanema',14],['Cidade Nobre',15],['Limoeiro',15],['Bom Jardim',15],['Canaãzinho',15],['Jardim Santa Clara',15],['Mangueiras',15],['Parque das Águas',15],['São Francisco',15],['Vila Formosa',15],['Esperança',16],['Veneza',16],['Caladinho',16],['Das Águas',16],['Morada do Vale',16],['Novo Horizonte',16],['Santa Mônica',16],['Vila Celeste',16],['Vila Regina',16],['Vista Alegre',16],['Bethânia',17],['Cidade Nova',17],['Laranjeiras',17],['Planalto',17],['Recanto',17],['Vale do Sol',17],['Chácaras Madalena',18],['Córrego Novo',18],['Pedra Branca',18],['Porto Seguro',18],['Tribuna',18],['Forquilha',19],['Taúbas',19],['Ipaba do Paraíso',20],['Zona Rural',22]],
+'Santana do Paraíso':[['Centro',16],['Cidade Nova',15],['Jardim Vitória',16],['Parque Caravelas',17],['Residencial Paraíso',17],['São José',16],['Veraneio',18]],
+'Outra localidade':[]};
+function taxaDeslocamento(cidade,km){
+ if(km==null)return null;
+ if(cidade==='Santana do Paraíso')return 30;
+ if(km<=3)return 5;
+ if(km<=6)return 8;
+ if(km<=10)return 10;
+ if(cidade==='Timóteo')return km<=14?15:20;
+ if(cidade==='Ipatinga'){if(km<=15)return 20;if(km<=20)return 25;return null;}
+ return null;
+}
+function preencherBairros(prefix){
+ const cidade=$(prefix+'cidade').value,sel=$(prefix+'bairro');
+ const lista=BAIRROS[cidade]||[];
+ sel.innerHTML='<option value="">'+(cidade?'Selecione o bairro':'Selecione primeiro a cidade')+'</option>'
+  +lista.map(b=>'<option value="'+b[0]+'" data-km="'+b[1]+'">'+b[0]+'</option>').join('')
+  +(cidade?'<option value="__outro">Outro bairro</option>':'');
+ $(prefix+'bairro-outro-wrap').classList.add('oculto');
+}
+function dadosFechamento(prefix){
+ const g=id=>{const el=$(prefix+id);return el?el.value.trim():'';};
+ const selBairro=$(prefix+'bairro');
+ const opt=selBairro.options[selBairro.selectedIndex];
+ const outro=selBairro.value==='__outro';
+ const bairro=outro?g('bairro-outro'):(selBairro.value||'');
+ const km=(!outro&&opt&&opt.dataset.km)?parseFloat(opt.dataset.km):null;
+ const cidade=g('cidade');
+ return {nome:g('nome'),whats:g('whats'),cidade:cidade,bairro:bairro,km:km,
+  taxa:taxaDeslocamento(cidade,km),rua:g('rua'),numero:g('numero'),
+  complemento:g('complemento'),referencia:g('referencia')};
+}
+function textoTaxa(d){
+ if(d.taxa!=null)return 'R$ '+d.taxa;
+ if(!d.cidade||!d.bairro)return 'a confirmar';
+ if(d.cidade==='Outra localidade'||d.km==null)return 'a confirmar';
+ return 'a combinar';
+}
+function totalPagamento(preco,pagamento){
+ if(!pagamento)return preco;
+ const m=pagamento.match(/(\d+)x de R\$ (\d+)/);
+ if(m)return parseInt(m[1])*parseInt(m[2]);
+ const m1=pagamento.match(/R\$ (\d+)/);
+ return m1?parseInt(m1[1]):preco;
+}
+function blocosFechamento(prefix,preco,pagamento){
+ const d=dadosFechamento(prefix),blocos=[];
+ if(d.nome||d.whats){
+  const linhas=[];
+  if(d.nome)linhas.push('• Nome: '+d.nome);
+  if(d.whats)linhas.push('• WhatsApp: '+d.whats);
+  blocos.push('*Cliente:*\n'+linhas.join('\n'));
+ }
+ const temEndereco=d.rua||d.numero||d.bairro||d.cidade;
+ if(temEndereco){
+  const linhas=[];
+  if(d.rua||d.numero)linhas.push('• '+(d.rua||'Rua não informada')+(d.numero?', nº '+d.numero:'')+(d.complemento?' — '+d.complemento:''));
+  if(d.bairro||d.cidade)linhas.push('• '+[d.bairro,d.cidade].filter(Boolean).join(' — '));
+  if(d.referencia)linhas.push('• Referência: '+d.referencia);
+  blocos.push('*Endereço de busca/entrega:*\n'+linhas.join('\n'));
+  blocos.push(campo('Deslocamento',textoTaxa(d)+(d.km!=null?' (aprox. '+String(d.km).replace('.',',')+' km)':'')));
+  if(preco!=null){
+   if(d.taxa!=null)blocos.push(campo('Total com deslocamento','*R$ '+(totalPagamento(preco,pagamento)+d.taxa)+'*'));
+   else blocos.push(campo('Total com deslocamento','a confirmar com a taxa de deslocamento'));
+  }else if(d.taxa!=null){
+   blocos.push(campo('Total com deslocamento','valor do serviço após a análise + R$ '+d.taxa+' de deslocamento'));
+  }
+ }else{
+  blocos.push('*Endereço de busca/entrega:* não informado — por enquanto é só um pedido de orçamento. Para fechar o serviço, é só me passar o endereço que calculo a taxa de deslocamento pelo bairro.');
+ }
+ return blocos;
+}
+function atualizarDeslocamento(){
+ ['cli-','form-'].forEach(prefix=>{
+  const resumo=$(prefix+'resumo');if(!resumo)return;
+  const d=dadosFechamento(prefix);
+  if(!d.cidade||!d.bairro){resumo.innerHTML='Selecione a cidade e o bairro para ver a taxa de deslocamento.';}
+  else if(d.taxa!=null){resumo.innerHTML='Taxa de deslocamento para <strong>'+d.bairro+' — '+d.cidade+'</strong>'+(d.km!=null?' (aprox. '+String(d.km).replace('.',',')+' km)':'')+': <strong>R$ '+d.taxa+'</strong> (busca e entrega).';}
+  else{resumo.innerHTML='Taxa de deslocamento para <strong>'+d.bairro+' — '+d.cidade+'</strong>: <strong>'+textoTaxa(d)+'</strong> no WhatsApp.';}
+ });
+ const d=dadosFechamento('cli-');
+ document.querySelectorAll('.taxa-linha').forEach(el=>{
+  const preco=parseInt(el.dataset.preco);
+  if(!d.cidade||!d.bairro)el.innerHTML='Preencha seu endereço abaixo para ver a taxa de deslocamento e o total.';
+  else if(d.taxa!=null)el.innerHTML='Deslocamento ('+d.bairro+'): <strong>R$ '+d.taxa+'</strong> · Total com deslocamento: <strong>R$ '+(preco+d.taxa)+'</strong> à vista';
+  else el.innerHTML='Deslocamento ('+d.bairro+'): <strong>'+textoTaxa(d)+'</strong> no WhatsApp.';
+ });
+ const outro=$('outro-deslocamento');
+ if(outro)outro.innerHTML=(!d.cidade||!d.bairro)?'Preencha seu endereço abaixo para ver a taxa de deslocamento.'
+  :'Deslocamento ('+d.bairro+' — '+d.cidade+'): <strong>'+(d.taxa!=null?'R$ '+d.taxa:textoTaxa(d))+'</strong>';
+ if(typeof atualizarResumoOutro==='function'&&$('outro-whats'))atualizarResumoOutro();
+}
+function initFechamento(){
+ ['cli-','form-'].forEach(prefix=>{
+  if(!$(prefix+'cidade'))return;
+  preencherBairros(prefix);
+  $(prefix+'cidade').addEventListener('change',()=>{preencherBairros(prefix);atualizarDeslocamento();});
+  $(prefix+'bairro').addEventListener('change',()=>{
+   $(prefix+'bairro-outro-wrap').classList.toggle('oculto',$(prefix+'bairro').value!=='__outro');
+   atualizarDeslocamento();
+  });
+  ['nome','whats','bairro-outro','rua','numero','complemento','referencia'].forEach(id=>{
+   const el=$(prefix+id);if(el)el.addEventListener('input',atualizarDeslocamento);
+  });
+ });
+ atualizarDeslocamento();
+}
+document.addEventListener('DOMContentLoaded',initFechamento);
+
 const POPULARES=['iPhone 11','iPhone 13','iPhone 13 Pro Max','Samsung Galaxy A54','Samsung Galaxy A34','Xiaomi Redmi 13C','Xiaomi Redmi Note 13 4G','Motorola Moto G84'];
 function combina(nome,q){
  if(!q)return POPULARES.includes(nome);
@@ -292,7 +439,14 @@ document.addEventListener('click',function(e){
  const box=el.closest('.parcelas'); box.querySelectorAll('.parc').forEach(x=>x.classList.remove('sel')); el.classList.add('sel');
  const out=box.parentElement.querySelector('.parc-escolha strong'); if(out)out.textContent=el.textContent;
  const cartaoEl=el.closest('article'); const link=cartaoEl?cartaoEl.querySelector('a.wa-pag'):null;
- if(link&&link.dataset.base)link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento',el.textContent)+'\n\n'+FECHO_SERVICO);
+ if(link&&link.dataset.base){link.dataset.pagamento=el.textContent;link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento',el.textContent)+'\n\n'+FECHO_SERVICO);}
+ atualizarDeslocamento();
+});
+document.addEventListener('click',function(e){
+ const link=e.target.closest('a.wa-pag');if(!link||!link.dataset.base)return;
+ const preco=parseInt(link.dataset.preco);
+ const pagamento=link.dataset.pagamento||('À vista no Pix ou dinheiro R$ '+preco);
+ link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento',pagamento)+'\n\n'+blocosFechamento('cli-',preco,pagamento).join('\n\n')+'\n\n'+FECHO_SERVICO);
 });
 function opcoesServico(servico){
  const bio=/Samsung Galaxy (A3[3-6]|A5[2-6]|S2\d|Note)/.test(aparelhoSel[0]);
@@ -319,9 +473,10 @@ function cartao(servico,op){
  return '<article class="qualidade'+(op.premium?' premium':'')+'"><div class="tag">'+op.label+'</div><h3>'+aparelhoSel[0]+'</h3><p>'+op.desc+'</p>'
  +(op.aviso?'<p class="aviso">'+op.aviso+'</p>':'')
  +'<div class="valor">R$ '+op.preco+' <small>à vista</small></div>'
+ +'<p class="taxa-linha" data-preco="'+op.preco+'">Preencha seu endereço abaixo para ver a taxa de deslocamento e o total.</p>'
  +parcelas(op.preco)
- +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias</li><li>Capinha e película de brinde</li><li>Busca e entrega na região</li></ul>'
- +'<a class="wa-pag" data-base="'+encodeURIComponent(base)+'" href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero este serviço</a></article>';
+ +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias</li><li>Capinha e película de brinde</li><li>Busca e entrega com taxa por bairro</li></ul>'
+ +'<a class="wa-pag" data-preco="'+op.preco+'" data-base="'+encodeURIComponent(base)+'" href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero este serviço</a></article>';
 }
 function cartaoEscolha(servico,op){
  const sel=qualidadeSel[servico]===op.id;
@@ -361,9 +516,10 @@ function renderCombo(box){
  +'<div class="linha-combo"><span>Desconto fazendo os dois juntos</span><strong>− R$ '+DESCONTO_COMBO+'</strong></div>'
  +'<p class="economia">Você economiza R$ '+DESCONTO_COMBO+' fazendo os dois juntos</p>'
  +'<div class="valor">R$ '+total+' <small>à vista</small></div>'
+ +'<p class="taxa-linha" data-preco="'+total+'">Preencha seu endereço abaixo para ver a taxa de deslocamento e o total.</p>'
  +parcelas(total)
- +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias nos dois serviços</li><li>Capinha e película de brinde</li><li>Busca e entrega na região</li></ul>'
- +'<a class="wa-pag" data-base="'+encodeURIComponent(baseCombo)+'" href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero os dois serviços</a></article>';
+ +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias nos dois serviços</li><li>Capinha e película de brinde</li><li>Busca e entrega com taxa por bairro</li></ul>'
+ +'<a class="wa-pag" data-preco="'+total+'" data-base="'+encodeURIComponent(baseCombo)+'" href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero os dois serviços</a></article>';
  box.querySelectorAll('.qualidade.clicavel').forEach(c=>{
   const escolher=()=>{qualidadeSel[c.dataset.servico]=c.dataset.qualidade;renderQualidades();};
   c.addEventListener('click',escolher);
@@ -393,6 +549,7 @@ function mensagemOutro(){
   '*Defeitos selecionados:*\n'+escolhidos.map(d=>'• '+d.nome+' — '+d.faixaTexto).join('\n')];
  if(descricaoOutro.trim())blocos.push(campo('Descrição',descricaoOutro.trim()));
  blocos.push(campo('Pagamento',pagamentoOutro));
+ blocosFechamento('cli-',null,pagamentoOutro).forEach(b=>blocos.push(b));
  return montarMsg(blocos,'Vocês confirmam a disponibilidade das peças, o prazo e o valor final fechado antes de eu decidir, por favor?');
 }
 function atualizarResumoOutro(){
@@ -427,6 +584,7 @@ function renderOutro(box){
  +'<p class="resumo-linha">Aparelho: <strong>'+aparelhoSel[0]+'</strong></p>'
  +'<ul id="outro-lista"></ul>'
  +'<p class="resumo-linha">Pagamento escolhido: <strong id="outro-pagamento-escolhido"></strong></p>'
+ +'<p class="resumo-linha" id="outro-deslocamento">Preencha seu endereço abaixo para ver a taxa de deslocamento.</p>'
  +'<p class="aviso-disponibilidade">Peças específicas nem sempre estão na mão: algumas precisam ser encomendadas. Por isso confirmamos a disponibilidade e o prazo no WhatsApp antes de fechar qualquer valor. O preço final é fechado após a análise, já considerando garantia e provisão — sem surpresa depois.</p>'
  +'<p class="outro-validacao" id="outro-validacao">Selecione pelo menos um defeito acima — ou toque em “Outro (descrever)” e conte o que houve — para enviar o pedido.</p>'
  +'<a id="outro-whats" href="#" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a></article>'
@@ -462,7 +620,7 @@ function renderOutro(box){
 }
 
 function renderQualidades(){
- const box=$('grade-qualidades');$('etapa-qualidade').classList.remove('oculto');$('passo3').classList.add('on');
+ const box=$('grade-qualidades');$('etapa-qualidade').classList.remove('oculto');$('fechamento').classList.remove('oculto');$('passo3').classList.add('on');
  $('passo3').textContent=servicoSel==='outro'?'3 · Defeito e pagamento':'3 · Qualidade e preço';
  if(servicoSel==='outro'){
   renderOutro(box);
@@ -483,6 +641,7 @@ function renderQualidades(){
   html='<div class="analise">Ainda não temos preço fechado de '+(servicoSel==='tela'?'tela':'bateria')+' para o <strong>'+aparelhoSel[0]+'</strong> no catálogo. Chame no WhatsApp que consultamos a peça e passamos o valor.<br><a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a></div>';
  }
  box.innerHTML=html;
+ atualizarDeslocamento();
 }
 $('busca-aparelho').addEventListener('input',renderModelos);
 document.querySelectorAll('.servico-btn').forEach(b=>b.addEventListener('click',()=>{
@@ -512,13 +671,21 @@ renderModelos();
 <p class="sub">Preencha rapidinho. Ao enviar, você cai no WhatsApp da APEX 031 com tudo pronto, é só apertar enviar.</p>
 <form id="form-orcamento">
 <div class="grade">
-<div><label for="nome">Seu nome</label><input id="nome" type="text" placeholder="Ex.: Maria" autocomplete="name"></div>
+<div><label for="form-nome">Seu nome</label><input id="form-nome" type="text" placeholder="Ex.: Maria Silva" autocomplete="name"></div>
+<div><label for="form-whats">Seu WhatsApp</label><input id="form-whats" type="tel" placeholder="Ex.: (31) 99999-9999" autocomplete="tel"></div>
 <div><label for="modelo">Marca e modelo do celular</label><input id="modelo" type="text" placeholder="Ex.: iPhone 11, Galaxy A54, Moto G84"></div>
 <div><label for="servico">Serviço</label><select id="servico"><option>Troca de tela</option><option>Troca de bateria</option><option>Reparo de conector de carga</option><option>Outro defeito / diagnóstico</option></select></div>
-<div><label for="cidade">Sua cidade / bairro</label><input id="cidade" type="text" placeholder="Ex.: Coronel Fabriciano, Centro"></div>
+<div><label for="form-cidade">Cidade</label><select id="form-cidade"><option value="">Selecione a cidade</option><option>Coronel Fabriciano</option><option>Timóteo</option><option>Ipatinga</option><option>Santana do Paraíso</option><option>Outra localidade</option></select></div>
+<div><label for="form-bairro">Bairro</label><select id="form-bairro"><option value="">Selecione primeiro a cidade</option></select></div>
+<div class="oculto" id="form-bairro-outro-wrap"><label for="form-bairro-outro">Nome do bairro</label><input id="form-bairro-outro" type="text" placeholder="Digite o bairro"></div>
+<div><label for="form-rua">Rua / avenida</label><input id="form-rua" type="text" placeholder="Ex.: Rua das Flores" autocomplete="street-address"></div>
+<div><label for="form-numero">Número</label><input id="form-numero" type="text" placeholder="Ex.: 123"></div>
+<div><label for="form-complemento">Complemento (opcional)</label><input id="form-complemento" type="text" placeholder="Ex.: casa, apartamento 201"></div>
+<div><label for="form-referencia">Ponto de referência (opcional)</label><input id="form-referencia" type="text" placeholder="Ex.: perto da padaria"></div>
 </div>
 <label for="defeito">O que está acontecendo com o aparelho?</label>
 <textarea id="defeito" placeholder="Ex.: caiu no chão, a tela trincou mas o toque ainda funciona"></textarea>
+<div class="resumo-desloc" id="form-resumo">Selecione a cidade e o bairro para ver a taxa de deslocamento. Sem endereço, o pedido vai só como orçamento.</div>
 <button class="enviar" type="submit">Enviar pedido pelo WhatsApp</button>
 <p class="aviso">Sem compromisso. Você recebe o orçamento e decide com calma.</p>
 </form>
@@ -548,14 +715,13 @@ campoServico.addEventListener('change',function(){marcar(campoServico.value);});
 marcar('Troca de tela');
 document.getElementById('form-orcamento').addEventListener('submit',function(e){
 e.preventDefault();
-var nome=document.getElementById('nome').value.trim(),modelo=document.getElementById('modelo').value.trim(),defeito=document.getElementById('defeito').value.trim(),cidade=document.getElementById('cidade').value.trim();
+var modelo=document.getElementById('modelo').value.trim(),defeito=document.getElementById('defeito').value.trim();
 if(!modelo){alert('Me conta a marca e o modelo do celular pra gente orçar certo.');document.getElementById('modelo').focus();return;}
 var blocos=['Olá! Vim pela página da APEX 031 e quero um orçamento.',
- campo('Nome',nome||'não informado'),
  campo('Aparelho',modelo),
  campo('Serviço',campoServico.value),
  campo('Defeito',defeito||'não detalhado')];
-if(cidade)blocos.push(campo('Cidade',cidade));
+blocosFechamento('form-',null,null).forEach(function(b){blocos.push(b);});
 window.open(linkWA(montarMsg(blocos,'Pode me passar o orçamento e o prazo, por favor?')),'_blank');
 });
 </script>
