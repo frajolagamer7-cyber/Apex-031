@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>APEX 031 — Assistência Técnica de Celulares</title>
 <meta name="description" content="APEX 031: troca rápida de tela, bateria e reparo de conector em Coronel Fabriciano, MG. Buscamos e entregamos no Vale do Aço, com taxa de deslocamento por bairro mostrada antes de fechar. Peça seu orçamento.">
+<link rel="canonical" href="https://apex031.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="APEX 031">
+<meta property="og:title" content="APEX 031 — Assistência Técnica de Celulares">
+<meta property="og:description" content="Troca de tela, bateria e reparo de conector em Coronel Fabriciano, MG. Veja o preço na hora e peça seu orçamento. Buscamos e entregamos no Vale do Aço.">
+<meta property="og:url" content="https://apex031.com.br/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="APEX 031 — Assistência Técnica de Celulares">
+<meta name="twitter:description" content="Troca de tela, bateria e reparo de conector em Coronel Fabriciano, MG. Veja o preço na hora e peça seu orçamento.">
 <style>
 :root{--preto:#070708;--grafite:#111114;--grafite2:#17171c;--linha:#26262e;--vermelho:#e30613;--vermelho2:#ff2a35;--prata:#d7d9de;--cinza:#9a9da6}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -297,7 +307,8 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 // Padrão único das mensagens de WhatsApp: título, blocos separados por linha em branco,
 // rótulos em negrito, um item por linha e pergunta clara de próximo passo no fechamento.
-const campo=(rotulo,valor)=>'*'+rotulo+':* '+valor;
+const EMOJIS_CAMPO={'Aparelho':'📱','Serviço':'🔧','Qualidade':'✨','Atenção':'⚠️','Valor':'💰','Valor à vista':'💰','Valor total':'💰','Pagamento':'💳','Pagamento escolhido':'💳','Desconto (os dois juntos)':'💸','Deslocamento':'🛵','Total com deslocamento':'💰','Descrição':'📝','Defeito':'🔧','CEP':'📍','Dia e horário preferidos':'📅'};
+const campo=(rotulo,valor)=>(EMOJIS_CAMPO[rotulo]?EMOJIS_CAMPO[rotulo]+' ':'')+'*'+rotulo+':* '+valor;
 function montarMsg(blocos,pergunta){return '🔺 *APEX 031 — Pedido de orçamento*\n\n'+blocos.join('\n\n')+(pergunta?'\n\n'+pergunta:'');}
 const linkWA=msg=>'https://wa.me/5531920087911?text='+encodeURIComponent(msg);
 const FECHO_SERVICO='Pode confirmar a disponibilidade e o prazo para eu fechar o serviço?';
@@ -360,7 +371,7 @@ function blocosFechamento(prefix,preco,pagamento){
   const linhas=[];
   if(d.nome)linhas.push('• Nome: '+d.nome);
   if(d.whats)linhas.push('• WhatsApp: '+d.whats);
-  blocos.push('*Cliente:*\n'+linhas.join('\n'));
+  blocos.push('👤 *Cliente:*\n'+linhas.join('\n'));
  }
  const temEndereco=d.rua||d.numero||d.bairro||d.cidade;
  if(temEndereco){
@@ -368,7 +379,7 @@ function blocosFechamento(prefix,preco,pagamento){
   if(d.rua||d.numero)linhas.push('• '+(d.rua||'Rua não informada')+(d.numero?', nº '+d.numero:'')+(d.complemento?' — '+d.complemento:''));
   if(d.bairro||d.cidade)linhas.push('• '+[d.bairro,d.cidade].filter(Boolean).join(' — '));
   if(d.referencia)linhas.push('• Referência: '+d.referencia);
-  blocos.push('*Endereço de busca/entrega:*\n'+linhas.join('\n'));
+  blocos.push('🛵 *Endereço de busca/entrega:*\n'+linhas.join('\n'));
   blocos.push(campo('Deslocamento',textoTaxa(d)+(d.km!=null?' (aprox. '+String(d.km).replace('.',',')+' km)':'')));
   if(preco!=null){
    if(d.taxa!=null)blocos.push(campo('Total com deslocamento','*R$ '+(totalPagamento(preco,pagamento)+d.taxa)+'*'));
@@ -377,7 +388,7 @@ function blocosFechamento(prefix,preco,pagamento){
    blocos.push(campo('Total com deslocamento','valor do serviço após a análise + R$ '+d.taxa+' de deslocamento'));
   }
  }else{
-  blocos.push('*Endereço de busca/entrega:* não informado — por enquanto é só um pedido de orçamento. Para fechar o serviço, é só me passar o endereço que calculo a taxa de deslocamento pelo bairro.');
+  blocos.push('🛵 *Endereço de busca/entrega:* não informado — por enquanto é só um pedido de orçamento. Para fechar o serviço, é só me passar o endereço que calculo a taxa de deslocamento pelo bairro.');
  }
  return blocos;
 }
@@ -456,14 +467,14 @@ document.addEventListener('click',function(e){
  const box=el.closest('.parcelas'); box.querySelectorAll('.parc').forEach(x=>x.classList.remove('sel')); el.classList.add('sel');
  const out=box.parentElement.querySelector('.parc-escolha strong'); if(out)out.textContent=el.textContent;
  const cartaoEl=el.closest('article'); const link=cartaoEl?cartaoEl.querySelector('a.wa-pag'):null;
- if(link&&link.dataset.base){link.dataset.pagamento=el.textContent;link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento',el.textContent)+'\n\n'+FECHO_SERVICO);}
+ if(link&&link.dataset.base){link.dataset.pagamento=el.textContent;link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento escolhido',el.textContent)+'\n\n'+FECHO_SERVICO);}
  atualizarDeslocamento();
 });
 document.addEventListener('click',function(e){
  const link=e.target.closest('a.wa-pag');if(!link||!link.dataset.base)return;
  const preco=parseInt(link.dataset.preco);
  const pagamento=link.dataset.pagamento||('À vista no Pix ou dinheiro R$ '+preco);
- link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento',pagamento)+'\n\n'+blocosFechamento('cli-',preco,pagamento).join('\n\n')+'\n\n'+FECHO_SERVICO);
+ link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento escolhido',pagamento)+'\n\n'+blocosFechamento('cli-',preco,pagamento).join('\n\n')+'\n\n'+FECHO_SERVICO);
 });
 function opcoesServico(servico){
  const bio=/Samsung Galaxy (A3[3-6]|A5[2-6]|S2\d|Note)/.test(aparelhoSel[0]);
@@ -484,9 +495,9 @@ function cartao(servico,op){
   campo('Serviço',nome.charAt(0).toUpperCase()+nome.slice(1)),
   campo('Qualidade',op.label)];
  if(op.aviso)blocos.push(campo('Atenção',op.aviso.replace(/^Atenção: /,'')));
- blocos.push(campo('Valor','*R$ '+op.preco+'* à vista no Pix ou dinheiro'));
+ blocos.push(campo('Valor à vista','*R$ '+op.preco+'* à vista no Pix ou dinheiro'));
  const base=montarMsg(blocos);
- const msg=encodeURIComponent(base+'\n\n'+campo('Pagamento','À vista no Pix ou dinheiro R$ '+op.preco)+'\n\n'+FECHO_SERVICO);
+ const msg=encodeURIComponent(base+'\n\n'+campo('Pagamento escolhido','À vista no Pix ou dinheiro R$ '+op.preco)+'\n\n'+FECHO_SERVICO);
  return '<article class="qualidade'+(op.premium?' premium':'')+'"><div class="tag">'+op.label+'</div><h3>'+aparelhoSel[0]+'</h3><p>'+op.desc+'</p>'
  +(op.aviso?'<p class="aviso">'+op.aviso+'</p>':'')
  +'<div class="valor">R$ '+op.preco+' <small>à vista</small></div>'
@@ -529,9 +540,9 @@ function renderUnico(box,servico){
   const nomeServico=servico==='tela'?'Troca de tela':'Troca de bateria';
   const blocos=['Olá! Vim pela página da APEX 031 e quero fazer este serviço.',campo('Aparelho',aparelhoSel[0]),campo('Serviço',nomeServico),campo('Qualidade',op.label)];
   if(op.aviso)blocos.push(campo('Atenção',op.aviso.replace(/^Atenção: /,'')));
-  blocos.push(campo('Valor','*R$ '+op.preco+'* à vista no Pix ou dinheiro'));
+  blocos.push(campo('Valor à vista','*R$ '+op.preco+'* à vista no Pix ou dinheiro'));
   const base=montarMsg(blocos);
-  const msg=encodeURIComponent(base+'\n\n'+campo('Pagamento','À vista no Pix ou dinheiro R$ '+op.preco)+'\n\n'+FECHO_SERVICO);
+  const msg=encodeURIComponent(base+'\n\n'+campo('Pagamento escolhido','À vista no Pix ou dinheiro R$ '+op.preco)+'\n\n'+FECHO_SERVICO);
   resumo='<article class="resumo-combo"><h3>'+nomeServico+' · '+op.label+' · '+aparelhoSel[0]+'</h3>'
   +'<div class="valor">R$ '+op.preco+' <small>à vista</small></div>'
   +'<p class="taxa-linha" data-preco="'+op.preco+'">Preencha seu endereço abaixo para ver a taxa de deslocamento e o total.</p>'
@@ -571,12 +582,12 @@ function renderCombo(box){
  const total=soma-DESCONTO_COMBO;
  const blocosCombo=['Olá! Vim pela página da APEX 031 e quero fazer os dois serviços juntos.',
   campo('Aparelho',aparelhoSel[0]),
-  '*Serviços:*\n• Troca de tela — '+tela.label+' — R$ '+tela.preco+'\n• Troca de bateria — '+bat.label+' — R$ '+bat.preco,
+  '🔧 *Serviços:*\n• Troca de tela — '+tela.label+' — R$ '+tela.preco+'\n• Troca de bateria — '+bat.label+' — R$ '+bat.preco,
   campo('Desconto (os dois juntos)','− R$ '+DESCONTO_COMBO)];
  if(tela.aviso)blocosCombo.push(campo('Atenção',tela.aviso.replace(/^Atenção: /,'')));
  blocosCombo.push(campo('Valor total','*R$ '+total+'* à vista no Pix ou dinheiro'));
  const baseCombo=montarMsg(blocosCombo);
- const msg=encodeURIComponent(baseCombo+'\n\n'+campo('Pagamento','À vista no Pix ou dinheiro R$ '+total)+'\n\n'+FECHO_SERVICO);
+ const msg=encodeURIComponent(baseCombo+'\n\n'+campo('Pagamento escolhido','À vista no Pix ou dinheiro R$ '+total)+'\n\n'+FECHO_SERVICO);
  box.innerHTML=
   '<div class="grupo-qual"><h3>1 · Qualidade da tela</h3><div class="grade-qualidades">'+opsTela.map(o=>cartaoEscolha('tela',o)).join('')+'</div></div>'
  +'<div class="grupo-qual"><h3>2 · Qualidade da bateria</h3><div class="grade-qualidades">'+opsBat.map(o=>cartaoEscolha('bateria',o)).join('')+'</div></div>'
@@ -641,9 +652,9 @@ function mensagemOutro(){
  const escolhidos=DEFEITOS.filter(d=>defeitosSel.has(d.id));
  const blocos=['Olá! Vim pela página da APEX 031 e quero uma análise e um orçamento.',
   campo('Aparelho',aparelhoSel[0]),
-  '*Defeitos selecionados:*\n'+escolhidos.map(d=>'• '+d.nome+' — '+faixaDefeito(d).texto).join('\n')];
+  '🔧 *Defeitos selecionados:*\n'+escolhidos.map(d=>'• '+d.nome+' — '+faixaDefeito(d).texto).join('\n')];
  if(descricaoOutro.trim())blocos.push(campo('Descrição',descricaoOutro.trim()));
- blocos.push(campo('Pagamento',pagamentoOutro));
+ blocos.push(campo('Pagamento escolhido',pagamentoOutro));
  blocosFechamento('cli-',null,pagamentoOutro).forEach(b=>blocos.push(b));
  return montarMsg(blocos,'Vocês confirmam a disponibilidade das peças, o prazo e o valor final fechado antes de eu decidir, por favor?');
 }
@@ -779,7 +790,7 @@ renderModelos();
 <a class="produto" href="https://www.facebook.com/marketplace/item/2860210507686002" target="_blank" rel="noopener"><div class="foto"><img data-foto="fonte" alt="Fonte USB-C 20W para iPhone"></div><div class="info"><strong>Fonte USB-C 20W para iPhone</strong><div class="linha"><span>R$ 40</span><small>Ver no Marketplace</small></div></div></a>
 <a class="produto" href="https://www.facebook.com/marketplace/item/1539281064880381" target="_blank" rel="noopener"><div class="foto"><img data-foto="cabo" alt="Cabo USB-C para Lightning 1m"></div><div class="info"><strong>Cabo USB-C para Lightning 1m</strong><div class="linha"><span>R$ 30</span><small>Ver no Marketplace</small></div></div></a>
 <a class="produto" href="https://www.facebook.com/marketplace/item/2370814050394615" target="_blank" rel="noopener"><div class="foto"><img data-foto="kit" alt="Kit Romântico — balões TE AMO, corações e pétalas"></div><div class="info"><strong>Kit Romântico — balões TE AMO, corações e pétalas</strong><div class="linha"><span>R$ 59</span><small>Ver no Marketplace</small></div></div></a>
-<a class="produto" href="https://wa.me/5531920087911?text=%F0%9F%94%BA%20%2AAPEX%20031%20%E2%80%94%20Pedido%20de%20or%C3%A7amento%2A%0A%0AOl%C3%A1%21%20Vim%20pela%20p%C3%A1gina%20da%20APEX%20031%20e%20quero%20comprar%20este%20produto.%0A%0A%2AProduto%3A%2A%20Carregador%20TurboPower%2050%2B%2030W%20com%20cabo%0A%0A%2AValor%3A%2A%20%2AR%24%2050%2A%0A%0APode%20confirmar%20se%20ainda%20est%C3%A1%20dispon%C3%ADvel%20e%20como%20fa%C3%A7o%20para%20retirar%20ou%20receber%2C%20por%20favor%3F" target="_blank" rel="noopener"><div class="foto"><img data-foto="turbo" alt="Carregador TurboPower 50+ 30W com cabo"></div><div class="info"><strong>Carregador TurboPower 50+ 30W com cabo</strong><div class="linha"><span>R$ 50</span><small>Comprar pelo WhatsApp</small></div></div></a>
+<a class="produto" href="https://wa.me/5531920087911?text=%F0%9F%94%BA%20%2AAPEX%20031%20%E2%80%94%20Pedido%20de%20or%C3%A7amento%2A%0A%0AOl%C3%A1%21%20Vim%20pela%20p%C3%A1gina%20da%20APEX%20031%20e%20quero%20comprar%20este%20produto.%0A%0A%F0%9F%9B%8D%EF%B8%8F%20%2AProduto%3A%2A%20Carregador%20TurboPower%2050%2B%2030W%20com%20cabo%0A%0A%F0%9F%92%B0%20%2AValor%3A%2A%20%2AR%24%2050%2A%0A%0APode%20confirmar%20se%20ainda%20est%C3%A1%20dispon%C3%ADvel%20e%20como%20fa%C3%A7o%20para%20retirar%20ou%20receber%2C%20por%20favor%3F" target="_blank" rel="noopener"><div class="foto"><img data-foto="turbo" alt="Carregador TurboPower 50+ 30W com cabo"></div><div class="info"><strong>Carregador TurboPower 50+ 30W com cabo</strong><div class="linha"><span>R$ 50</span><small>Comprar pelo WhatsApp</small></div></div></a>
 </div>
 </section>
 </main>
@@ -984,7 +995,7 @@ document.addEventListener('change',function(e){
  pagamentoSel=sel.value;
  const art=sel.closest('article'),out=art&&art.querySelector('.parc-escolha strong');if(out)out.textContent=sel.value;
  const link=art&&art.querySelector('a.wa-pag');
- if(link&&link.dataset.base){link.dataset.pagamento=sel.value;link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento',sel.value)+'\n\n'+FECHO_SERVICO);}
+ if(link&&link.dataset.base){link.dataset.pagamento=sel.value;link.href=linkWA(decodeURIComponent(link.dataset.base)+'\n\n'+campo('Pagamento escolhido',sel.value)+'\n\n'+FECHO_SERVICO);}
  atualizarSacola();
 });
 // Sacola estilo Magalu, derivada da seleção atual.
@@ -1096,7 +1107,7 @@ blocosFechamento=function(prefix,preco,pagamento){
  if(cep)blocos.push(campo('CEP',cep));
  if(dia||hora)blocos.push(campo('Dia e horário preferidos',[dia,hora].filter(Boolean).join(' às ')));
  const itens=itensSacola();
- if(itens.length)blocos.push('*Sacola:*\n'+itens.map(i=>'• '+i.nome+' — '+i.detalhe+(i.preco!=null?' — R$ '+i.preco:'')).join('\n'));
+ if(itens.length)blocos.push('🛍️ *Sacola:*\n'+itens.map(i=>'• '+i.nome+' — '+i.detalhe+(i.preco!=null?' — R$ '+i.preco:'')).join('\n'));
  return blocos;
 };
 </script></body>
