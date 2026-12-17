@@ -202,7 +202,7 @@ footer b{color:var(--prata);letter-spacing:2px}footer b i{color:var(--vermelho2)
 .servico-btn:hover,.servico-btn.sel{border-color:#e30613;background:linear-gradient(155deg,#3a0d11,#140607)}
 .grade-qualidades{display:grid;gap:14px}@media(min-width:700px){.grade-qualidades{grid-template-columns:1fr 1fr}}
 .qualidade{background:linear-gradient(155deg,#202020,#0a0a0a);border:1px solid #3a3a3a;border-radius:20px;padding:22px;color:#e8e8e8;box-shadow:0 14px 30px rgba(0,0,0,.45)}
-.qualidade.premium{border-color:#e30613;background:radial-gradient(400px 180px at 90% 0%,rgba(227,6,19,.25),transparent),linear-gradient(155deg,#241012,#0a0a0a)}
+.qualidade.premium{border-color:#8a8a8a;background:linear-gradient(155deg,#262626,#0a0a0a)}
 .qualidade .tag{color:#ff5964;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
 .qualidade h3{color:#fff;margin:8px 0 6px;font-size:20px}
 .qualidade p{color:#cfcfcf;margin:0}
@@ -221,7 +221,7 @@ footer b{color:var(--prata);letter-spacing:2px}footer b i{color:var(--vermelho2)
 .grupo-qual .grade-qualidades{grid-template-columns:1fr}
 @media(min-width:700px){.grupo-qual .grade-qualidades{grid-template-columns:1fr 1fr}}
 .qualidade.clicavel{cursor:pointer}
-.qualidade.clicavel.sel{border-color:#e30613;box-shadow:0 0 0 2px rgba(227,6,19,.55),0 14px 30px rgba(0,0,0,.45)}
+.qualidade.clicavel{position:relative;transition:.15s}.qualidade.clicavel:hover{border-color:#ff5964}.qualidade.clicavel.sel{border:3px solid #e30613;background:radial-gradient(400px 180px at 90% 0%,rgba(227,6,19,.35),transparent),linear-gradient(155deg,#3a0d11,#140607);box-shadow:0 0 0 3px rgba(227,6,19,.45),0 14px 30px rgba(0,0,0,.45)}.qualidade .toque{color:#bbb;font-weight:700;font-size:13px;margin-top:10px}.qualidade.sel .toque{display:none}.qualidade .escolhida{font-size:15px}.instrucao-qual{grid-column:1/-1;color:#d8d8d8;margin:0;line-height:1.55}.instrucao-qual strong{color:#ff5964}.resumo-aguardando{grid-column:1/-1;border:1px dashed #e30613;border-radius:20px;padding:22px;color:#eee;background:rgba(227,6,19,.06);font-weight:700}
 .qualidade .escolhida{display:none;color:#ff5964;font-weight:900;font-size:13px;margin-top:10px}
 .qualidade.sel .escolhida{display:block}
 .resumo-combo{grid-column:1/-1;background:radial-gradient(500px 200px at 90% 0%,rgba(227,6,19,.30),transparent),linear-gradient(155deg,#241012,#0a0a0a);border:1px solid #e30613;border-radius:20px;padding:22px;color:#eee;box-shadow:0 14px 30px rgba(0,0,0,.45)}
@@ -486,7 +486,49 @@ function cartaoEscolha(servico,op){
  return '<article class="qualidade clicavel'+(op.premium?' premium':'')+(sel?' sel':'')+'" data-servico="'+servico+'" data-qualidade="'+op.id+'" role="button" tabindex="0" aria-pressed="'+sel+'"><div class="tag">'+op.label+'</div><h3>'+(servico==='tela'?'Tela':'Bateria')+' · '+aparelhoSel[0]+'</h3><p>'+op.desc+'</p>'
  +(op.aviso?'<p class="aviso">'+op.aviso+'</p>':'')
  +'<div class="valor">R$ '+op.preco+' <small>à vista</small></div>'
- +'<div class="escolhida">✓ Qualidade escolhida</div></article>';
+ +'<div class="toque">Toque para escolher esta qualidade</div><div class="escolhida">✓ Qualidade escolhida</div></article>';
+}
+
+function ligarQualidades(box){
+ box.querySelectorAll('.qualidade.clicavel').forEach(c=>{
+  const escolher=()=>{qualidadeSel[c.dataset.servico]=c.dataset.qualidade;renderQualidades();};
+  c.addEventListener('click',escolher);
+  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();escolher();}});
+ });
+}
+function renderUnico(box,servico){
+ const ops=opcoesServico(servico);
+ const nome=servico==='tela'?'tela':'bateria';
+ if(!ops.length){
+  const servicoNome=servico==='tela'?'Troca de tela':'Troca de bateria';
+  const msg=encodeURIComponent(montarMsg(['Olá! Vim pela página da APEX 031 e quero um orçamento.',campo('Aparelho',aparelhoSel[0]),campo('Serviço',servicoNome),campo('Valor','a confirmar após a consulta da peça')],'Vocês podem consultar a peça e me passar o valor, por favor?'));
+  box.innerHTML='<div class="analise">Ainda não temos preço fechado de '+nome+' para o <strong>'+aparelhoSel[0]+'</strong> no catálogo. Chame no WhatsApp que consultamos a peça e passamos o valor.<br><a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a></div>';
+  return;
+ }
+ if(ops.length===1)qualidadeSel[servico]=ops[0].id;
+ else if(!ops.some(o=>o.id===qualidadeSel[servico]))qualidadeSel[servico]=null;
+ const op=ops.find(o=>o.id===qualidadeSel[servico]);
+ let resumo;
+ if(!op){
+  resumo='<article class="resumo-aguardando">Toque em uma qualidade da '+nome+' acima — Essencial ou Premium — para ver o preço final, as parcelas e fechar pelo WhatsApp.</article>';
+ }else{
+  const nomeServico=servico==='tela'?'Troca de tela':'Troca de bateria';
+  const blocos=['Olá! Vim pela página da APEX 031 e quero fazer este serviço.',campo('Aparelho',aparelhoSel[0]),campo('Serviço',nomeServico),campo('Qualidade',op.label)];
+  if(op.aviso)blocos.push(campo('Atenção',op.aviso.replace(/^Atenção: /,'')));
+  blocos.push(campo('Valor','*R$ '+op.preco+'* à vista no Pix ou dinheiro'));
+  const base=montarMsg(blocos);
+  const msg=encodeURIComponent(base+'\n\n'+campo('Pagamento','À vista no Pix ou dinheiro R$ '+op.preco)+'\n\n'+FECHO_SERVICO);
+  resumo='<article class="resumo-combo"><h3>'+nomeServico+' · '+op.label+' · '+aparelhoSel[0]+'</h3>'
+  +'<div class="valor">R$ '+op.preco+' <small>à vista</small></div>'
+  +'<p class="taxa-linha" data-preco="'+op.preco+'">Preencha seu endereço abaixo para ver a taxa de deslocamento e o total.</p>'
+  +parcelas(op.preco)
+  +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias</li><li>Capinha e película de brinde</li><li>Busca e entrega com taxa por bairro</li></ul>'
+  +'<a class="wa-pag" data-preco="'+op.preco+'" data-base="'+encodeURIComponent(base)+'" href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero este serviço</a></article>';
+ }
+ box.innerHTML='<p class="instrucao-qual"><strong>Escolha a qualidade da '+nome+':</strong> toque em uma caixinha. A escolhida fica vermelha com ✓ e o preço aparece logo abaixo.</p>'
+ +ops.map(o=>cartaoEscolha(servico,o)).join('')+resumo;
+ ligarQualidades(box);
+ atualizarDeslocamento();
 }
 function renderCombo(box){
  const opsTela=opcoesServico('tela'),opsBat=opcoesServico('bateria');
@@ -496,10 +538,21 @@ function renderCombo(box){
   box.innerHTML='<div class="analise">Ainda não temos preço fechado de '+faltando+' para o <strong>'+aparelhoSel[0]+'</strong> no catálogo. Chame no WhatsApp que consultamos as peças e passamos o valor dos dois serviços juntos.<br><a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a></div>';
   return;
  }
- if(!opsTela.some(o=>o.id===qualidadeSel.tela))qualidadeSel.tela=opsTela[0].id;
- if(!opsBat.some(o=>o.id===qualidadeSel.bateria))qualidadeSel.bateria=opsBat[0].id;
+ if(opsTela.length===1)qualidadeSel.tela=opsTela[0].id;
+ else if(!opsTela.some(o=>o.id===qualidadeSel.tela))qualidadeSel.tela=null;
+ if(opsBat.length===1)qualidadeSel.bateria=opsBat[0].id;
+ else if(!opsBat.some(o=>o.id===qualidadeSel.bateria))qualidadeSel.bateria=null;
  const tela=opsTela.find(o=>o.id===qualidadeSel.tela);
  const bat=opsBat.find(o=>o.id===qualidadeSel.bateria);
+ if(!tela||!bat){
+  const falta=!tela&&!bat?'a qualidade da tela e a qualidade da bateria':(!tela?'a qualidade da tela':'a qualidade da bateria');
+  box.innerHTML='<p class="instrucao-qual"><strong>Dois serviços juntos:</strong> escolha a qualidade em cada caixinha, uma para a tela e outra para a bateria. A escolhida fica vermelha com ✓.</p>'
+  +'<div class="grupo-qual"><h3>1 · Qualidade da tela</h3><div class="grade-qualidades">'+opsTela.map(o=>cartaoEscolha('tela',o)).join('')+'</div></div>'
+  +'<div class="grupo-qual"><h3>2 · Qualidade da bateria</h3><div class="grade-qualidades">'+opsBat.map(o=>cartaoEscolha('bateria',o)).join('')+'</div></div>'
+  +'<article class="resumo-aguardando">Falta escolher '+falta+' para ver o total com desconto e fechar pelo WhatsApp.</article>';
+  ligarQualidades(box);
+  return;
+ }
  const soma=tela.preco+bat.preco;
  const total=soma-DESCONTO_COMBO;
  const blocosCombo=['Olá! Vim pela página da APEX 031 e quero fazer os dois serviços juntos.',
@@ -523,11 +576,7 @@ function renderCombo(box){
  +parcelas(total)
  +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias nos dois serviços</li><li>Capinha e película de brinde</li><li>Busca e entrega com taxa por bairro</li></ul>'
  +'<a class="wa-pag" data-preco="'+total+'" data-base="'+encodeURIComponent(baseCombo)+'" href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero os dois serviços</a></article>';
- box.querySelectorAll('.qualidade.clicavel').forEach(c=>{
-  const escolher=()=>{qualidadeSel[c.dataset.servico]=c.dataset.qualidade;renderQualidades();};
-  c.addEventListener('click',escolher);
-  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();escolher();}});
- });
+ ligarQualidades(box);
 }
 // Mão de obra de "Outro defeito" por nível do aparelho: quanto mais caro e complexo,
 // mais difícil e arriscado desmontar (ex.: botão power de iPhone exige abrir quase tudo),
@@ -664,16 +713,8 @@ function renderQualidades(){
   return;
  }
  servicoSel=[...servicosSel][0];
- $('titulo-qualidade').textContent='Escolha a qualidade da peça';
- const ops=opcoesServico(servicoSel);
- let html=ops.map(o=>cartao(servicoSel,o)).join('');
- if(!html){
-  const servico=servicoSel==='tela'?'troca de tela':'troca de bateria';
-  const msg=encodeURIComponent(montarMsg(['Olá! Vim pela página da APEX 031 e quero um orçamento.',campo('Aparelho',aparelhoSel[0]),campo('Serviço',servico.charAt(0).toUpperCase()+servico.slice(1)),campo('Valor','a confirmar após a consulta da peça')],'Vocês podem consultar a peça e me passar o valor, por favor?'));
-  html='<div class="analise">Ainda não temos preço fechado de '+(servicoSel==='tela'?'tela':'bateria')+' para o <strong>'+aparelhoSel[0]+'</strong> no catálogo. Chame no WhatsApp que consultamos a peça e passamos o valor.<br><a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a></div>';
- }
- box.innerHTML=html;
- atualizarDeslocamento();
+ $('titulo-qualidade').textContent=servicoSel==='tela'?'Escolha a qualidade da tela':'Escolha a qualidade da bateria';
+ renderUnico(box,servicoSel);
 }
 $('busca-aparelho').addEventListener('input',renderModelos);
 document.querySelectorAll('.servico-btn').forEach(b=>b.addEventListener('click',()=>{
