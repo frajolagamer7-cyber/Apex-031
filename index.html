@@ -120,55 +120,131 @@ footer b{color:var(--prata);letter-spacing:2px}footer b i{color:var(--vermelho2)
 </div>
 </section>
 <style>
-#precos{background:radial-gradient(600px 300px at 20% 0%,rgba(227,6,19,.18),transparent),linear-gradient(160deg,#141414,#050505);border:1px solid #2a2a2a;border-radius:24px;padding:28px 20px;margin:24px 0}
-#precos h2{color:#fff}#precos .sub{color:#cfcfcf}
-.busca{display:grid;gap:12px;margin:18px 0}.busca input,.busca select{width:100%;padding:16px;border-radius:14px;border:1px solid #3a3a3a;background:#0d0d0d;color:#fff;font-size:16px}
-.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:10px 14px;border-radius:999px;border:1px solid #444;background:#111;color:#eee;cursor:pointer}.chip.ativo{background:#e30613;border-color:#e30613;color:#fff;font-weight:700}
-.opcoes{display:grid;gap:14px}@media(min-width:700px){.opcoes{grid-template-columns:1fr 1fr}}
-.opcao{background:linear-gradient(155deg,#1c1c1e,#0a0a0a);border:1px solid #333;border-radius:20px;padding:20px;color:#eee;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-.opcao.premium{border-color:#e30613;background:linear-gradient(155deg,#2a0d10,#0a0a0a)}
-.opcao h3{margin:0 0 6px;color:#fff}.opcao .qual{color:#ffb3b8;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
-.opcao .valor{font-size:34px;font-weight:800;color:#fff;margin:12px 0 2px}.opcao .valor small{font-size:14px;color:#bbb}
-.opcao ul{margin:10px 0;padding-left:18px;color:#cfcfcf}.opcao .aviso{color:#f0b429;font-size:13px}
-.opcao a{display:block;text-align:center;background:#e30613;color:#fff!important;text-decoration:none;font-weight:800;padding:14px;border-radius:14px;margin-top:14px}
-.vazio{color:#bbb;border:1px dashed #444;border-radius:16px;padding:18px;text-align:center}
-</style><section class="secao" id="precos"><h2>Preço fechado, sem surpresa</h2><p class="sub">Digite seu aparelho, escolha o serviço e veja as opções de qualidade com o valor final. Garantia de 90 dias, capinha e película de brinde, busca e entrega na região.</p>
-<div class="busca"><input id="busca-modelo" type="search" placeholder="Digite seu aparelho: iPhone 11, Galaxy A54..." autocomplete="off">
-<div class="chips" id="chips-servico"><button class="chip ativo" data-servico="Troca de tela">Troca de tela</button><button class="chip" data-servico="Troca de bateria">Troca de bateria</button></div></div>
-<div class="opcoes" id="opcoes-preco"></div></section>
+#precos{position:relative;overflow:hidden;background:radial-gradient(700px 320px at 85% -10%,rgba(227,6,19,.28),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px),linear-gradient(160deg,#181818,#050505 65%);border:1px solid #333;border-radius:26px;padding:30px 20px;margin:26px 0;box-shadow:0 24px 50px rgba(0,0,0,.55)}
+#precos::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#e30613,#f5f5f5,#e30613)}
+#precos h2{color:#fff;margin:6px 0}#precos .sub{color:#d6d6d6;max-width:640px}
+#precos a{color:#fff}
+.passos-preco{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.passos-preco span{border:1px solid #444;color:#bbb;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;letter-spacing:.03em;background:rgba(255,255,255,.04)}
+.passos-preco span.on{background:#e30613;border-color:#e30613;color:#fff;box-shadow:0 6px 18px rgba(227,6,19,.45)}
+.rotulo-preco{color:#fff;font-weight:800;font-size:18px;margin:22px 0 10px}
+#busca-aparelho{width:100%;box-sizing:border-box;padding:17px 18px;border-radius:16px;border:1px solid #4a4a4a;background:linear-gradient(180deg,#111,#0a0a0a);color:#fff;font-size:17px;outline:none}
+#busca-aparelho:focus{border-color:#e30613;box-shadow:0 0 0 3px rgba(227,6,19,.35)}
+#busca-aparelho::placeholder{color:#999}
+.grade-modelos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.modelo-btn{appearance:none;border:1px solid #3d3d3d;background:linear-gradient(155deg,#222,#101010);color:#f2f2f2;border-radius:15px;padding:14px 12px;font-size:15px;font-weight:700;cursor:pointer;text-align:left;transition:.15s}
+.modelo-btn:hover,.modelo-btn.sel{border-color:#e30613;background:linear-gradient(155deg,#3a0d11,#140607);color:#fff;transform:translateY(-1px)}
+.grade-servicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.servico-btn{appearance:none;border:1px solid #3d3d3d;background:linear-gradient(155deg,#232323,#0d0d0d);color:#fff;border-radius:18px;padding:20px 14px;font-size:16px;font-weight:800;cursor:pointer}
+.servico-btn small{display:block;color:#bbb;font-weight:500;margin-top:6px;font-size:13px}
+.servico-btn:hover,.servico-btn.sel{border-color:#e30613;background:linear-gradient(155deg,#3a0d11,#140607)}
+.grade-qualidades{display:grid;gap:14px}@media(min-width:700px){.grade-qualidades{grid-template-columns:1fr 1fr}}
+.qualidade{background:linear-gradient(155deg,#202020,#0a0a0a);border:1px solid #3a3a3a;border-radius:20px;padding:22px;color:#e8e8e8;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.qualidade.premium{border-color:#e30613;background:radial-gradient(400px 180px at 90% 0%,rgba(227,6,19,.25),transparent),linear-gradient(155deg,#241012,#0a0a0a)}
+.qualidade .tag{color:#ff5964;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.qualidade h3{color:#fff;margin:8px 0 6px;font-size:20px}
+.qualidade p{color:#cfcfcf;margin:0}
+.qualidade .aviso{color:#f5c542;font-size:13px;margin-top:10px}
+.qualidade .valor{font-size:38px;font-weight:900;color:#fff;margin:16px 0 2px}
+.qualidade .valor small{font-size:14px;color:#bbb;font-weight:600}
+.qualidade ul{margin:12px 0;padding-left:18px;color:#d8d8d8;line-height:1.55}
+.qualidade a{display:block;text-align:center;background:linear-gradient(180deg,#f10d1d,#c10512);color:#fff;text-decoration:none;font-weight:900;padding:15px;border-radius:14px;margin-top:16px;box-shadow:0 10px 22px rgba(227,6,19,.35)}
+.analise{border:1px dashed #555;border-radius:18px;padding:22px;color:#ddd;background:rgba(255,255,255,.03)}
+.analise a{display:inline-block;margin-top:14px;background:#e30613;color:#fff;text-decoration:none;font-weight:800;padding:13px 18px;border-radius:13px}
+.oculto{display:none!important}
+</style>
+<section class="secao" id="precos">
+<div class="rotulo">Preço fechado</div>
+<h2>Quanto custa arrumar seu celular?</h2>
+<p class="sub">Escolha o aparelho, o serviço e a qualidade da peça. O valor final aparece na hora, sem surpresa: peça, mão de obra qualificada, garantia de 90 dias, capinha e película de brinde, busca e entrega na região.</p>
+<div class="passos-preco"><span id="passo1" class="on">1 · Aparelho</span><span id="passo2">2 · Serviço</span><span id="passo3">3 · Qualidade e preço</span></div>
+<div class="rotulo-preco">Qual aparelho você quer arrumar?</div>
+<input id="busca-aparelho" type="search" placeholder="Digite: iPhone 11, Galaxy A54, Redmi 13C, Moto G84..." autocomplete="off">
+<div class="grade-modelos" id="grade-modelos"></div>
+<div id="etapa-servico" class="oculto">
+<div class="rotulo-preco" id="titulo-servico">O que precisa fazer?</div>
+<div class="grade-servicos">
+<button class="servico-btn" data-servico="tela">Troca de tela<small>Tela quebrada, sem imagem ou sem toque</small></button>
+<button class="servico-btn" data-servico="bateria">Troca de bateria<small>Descarga rápido ou estufou</small></button>
+<button class="servico-btn" data-servico="outro">Outro defeito<small>Precisa de análise, sem preço fechado</small></button>
+</div></div>
+<div id="etapa-qualidade" class="oculto">
+<div class="rotulo-preco" id="titulo-qualidade">Escolha a qualidade</div>
+<div class="grade-qualidades" id="grade-qualidades"></div>
+</div>
+</section>
 <script>
-const CATALOGO=[
-["Troca de tela","iPhone 8","Essencial","Tela de reposição com ótimo custo-benefício.",357,""],
-["Troca de tela","iPhone XR","Essencial","Tela de reposição com ótimo custo-benefício.",447,""],
-["Troca de tela","iPhone 11","Essencial · Incell","Boa imagem e toque preciso para o dia a dia.",467,""],
-["Troca de tela","iPhone 11","Premium","Qualidade superior de imagem e acabamento.",507,""],
-["Troca de tela","iPhone 13","Premium · OLED","Cores vivas, preto de verdade e brilho alto.",817,""],
-["Troca de tela","iPhone 13 Pro Max","Essencial · Incell","Opção econômica para voltar a usar já.",677,""],
-["Troca de tela","iPhone 13 Pro Max","Premium · OLED","Qualidade próxima da original, cores e brilho superiores.",1017,""],
-["Troca de tela","Galaxy A34","Essencial · Incell","Opção econômica.",397,"A biometria na tela pode ser afetada nesta qualidade."],
-["Troca de tela","Galaxy A34","Premium · OLED","Mantém a qualidade de imagem e a biometria.",617,""],
-["Troca de tela","Galaxy A54","Essencial · Incell","Opção econômica.",417,"A biometria na tela pode ser afetada nesta qualidade."],
-["Troca de tela","Galaxy A54","Premium · OLED","Mantém a qualidade de imagem e a biometria.",657,""],
-["Troca de bateria","iPhone 8","Premium HK","Autonomia restaurada com bateria de qualidade.",317,""],
-["Troca de bateria","iPhone XR","Premium HK","Autonomia restaurada com bateria de qualidade.",407,""],
-["Troca de bateria","iPhone 11","Premium HK","Autonomia restaurada com bateria de qualidade.",417,""],
-["Troca de bateria","iPhone 13","Premium HK","Autonomia restaurada com bateria de qualidade.",457,""],
-["Troca de bateria","iPhone 13","Premium HK com calibração","Saúde da bateria exibida corretamente.",507,""],
-["Troca de bateria","iPhone 13 Pro Max","Premium HK","Autonomia restaurada com bateria de qualidade.",497,""],
-["Troca de bateria","iPhone 13 Pro Max","Premium HK com calibração","Saúde da bateria exibida corretamente.",547,""]];
-let servicoAtual="Troca de tela";
-function renderPrecos(){
- const q=document.getElementById('busca-modelo').value.trim().toLowerCase();
- const box=document.getElementById('opcoes-preco');
- const lista=CATALOGO.filter(i=>i[0]===servicoAtual&&(!q||i[1].toLowerCase().includes(q)));
- if(!q){box.innerHTML='<div class="vazio">Digite o modelo do seu aparelho acima para ver as opções e o preço fechado.</div>';return;}
- if(!lista.length){box.innerHTML='<div class="vazio">Ainda não temos esse modelo no catálogo. Peça o orçamento no formulário abaixo que calculamos para você.</div>';return;}
- box.innerHTML=lista.map(i=>{const msg=encodeURIComponent(`Olá! Vim pela página da APEX 031 e quero fazer ${i[0].toLowerCase()} do ${i[1]} (${i[2]}) por R$ ${i[4]} no Pix.`);
- return `<article class="opcao ${i[2].includes('Premium')?'premium':''}"><div class="qual">${i[2]}</div><h3>${i[0]} · ${i[1]}</h3><p>${i[3]}</p>${i[5]?`<p class="aviso">${i[5]}</p>`:''}<div class="valor">R$ ${i[4]} <small>no Pix</small></div><ul><li>Garantia de 90 dias</li><li>Capinha e película de brinde</li><li>Busca e entrega na região</li><li>No cartão, parcelas redondas</li></ul><a href="https://wa.me/5531920087911?text=${msg}" target="_blank" rel="noopener">Quero este serviço</a></article>`}).join('');
+const APARELHOS=[["Infinix 8 Pro", 377, 0, 0, 0], ["Infinix Hot 11", 347, 0, 0, 0], ["Infinix Hot 11S", 347, 0, 0, 0], ["Infinix Hot 20S", 337, 0, 0, 0], ["Infinix Hot 40I", 377, 0, 0, 0], ["Infinix Smart 8", 377, 0, 0, 0], ["LG K22", 337, 0, 0, 0], ["LG K22 Plus", 337, 0, 0, 0], ["LG K41S", 347, 0, 0, 0], ["LG K42", 337, 0, 0, 0], ["LG K51S", 367, 0, 0, 0], ["LG K52", 337, 0, 0, 0], ["LG K61", 337, 0, 0, 0], ["LG K62", 337, 0, 0, 0], ["LG K62+", 337, 0, 0, 0], ["Motorola Edge 20", 0, 0, 297, 0], ["Motorola Edge 30 Neo", 577, 0, 0, 0], ["Motorola Edge 50", 0, 757, 0, 0], ["Motorola Edge 50 Fusion", 777, 0, 0, 0], ["Motorola Moto E13", 337, 0, 0, 0], ["Motorola Moto E14", 337, 0, 0, 0], ["Motorola Moto E15", 347, 0, 0, 0], ["Motorola Moto E20", 337, 0, 0, 0], ["Motorola Moto E22", 337, 0, 297, 0], ["Motorola Moto E30", 327, 0, 0, 0], ["Motorola Moto E32", 337, 0, 0, 0], ["Motorola Moto E40", 327, 0, 0, 0], ["Motorola Moto E5", 347, 0, 0, 0], ["Motorola Moto E6 Plus", 327, 0, 307, 0], ["Motorola Moto E7", 347, 0, 0, 0], ["Motorola Moto E7 Plus", 347, 0, 297, 0], ["Motorola Moto E7 Power", 347, 0, 0, 0], ["Motorola Moto E71", 327, 0, 0, 0], ["Motorola Moto G04", 337, 0, 0, 0], ["Motorola Moto G05", 347, 0, 0, 0], ["Motorola Moto G06", 397, 0, 0, 0], ["Motorola Moto G10", 347, 0, 297, 0], ["Motorola Moto G13", 347, 0, 0, 0], ["Motorola Moto G14", 337, 0, 0, 0], ["Motorola Moto G15", 347, 0, 0, 0], ["Motorola Moto G15 Power", 347, 0, 0, 0], ["Motorola Moto G20", 347, 0, 297, 0], ["Motorola Moto G22", 347, 0, 297, 0], ["Motorola Moto G23", 347, 0, 297, 0], ["Motorola Moto G24", 407, 0, 0, 0], ["Motorola Moto G24 Power", 337, 0, 0, 0], ["Motorola Moto G30", 347, 0, 297, 0], ["Motorola Moto G31", 337, 667, 0, 0], ["Motorola Moto G32", 347, 0, 0, 0], ["Motorola Moto G34", 407, 0, 0, 0], ["Motorola Moto G35", 417, 0, 0, 0], ["Motorola Moto G41", 337, 0, 0, 0], ["Motorola Moto G45", 347, 0, 0, 0], ["Motorola Moto G5", 347, 0, 0, 0], ["Motorola Moto G51", 347, 0, 0, 0], ["Motorola Moto G53", 347, 0, 0, 0], ["Motorola Moto G54", 337, 0, 0, 0], ["Motorola Moto G55", 347, 0, 0, 0], ["Motorola Moto G6", 337, 0, 0, 0], ["Motorola Moto G6 Play", 347, 0, 0, 0], ["Motorola Moto G6 Plus", 347, 0, 0, 0], ["Motorola Moto G60", 417, 0, 0, 0], ["Motorola Moto G62", 347, 0, 0, 0], ["Motorola Moto G64", 337, 0, 0, 0], ["Motorola Moto G7", 337, 0, 0, 0], ["Motorola Moto G7 Play", 327, 0, 0, 0], ["Motorola Moto G7 Plus", 337, 0, 0, 0], ["Motorola Moto G7 Power", 337, 0, 297, 0], ["Motorola Moto G71", 337, 0, 0, 0], ["Motorola Moto G73", 347, 0, 0, 0], ["Motorola Moto G75", 347, 0, 0, 0], ["Motorola Moto G8", 347, 0, 0, 0], ["Motorola Moto G8 Play", 327, 0, 0, 0], ["Motorola Moto G8 Plus", 337, 0, 0, 0], ["Motorola Moto G8 Power", 347, 0, 297, 0], ["Motorola Moto G84", 457, 0, 0, 0], ["Motorola Moto G85", 877, 747, 0, 0], ["Motorola Moto G9", 337, 0, 0, 0], ["Motorola Moto G9 Play", 337, 0, 297, 0], ["Motorola Moto G9 Plus", 347, 0, 0, 0], ["Motorola One Fusion", 337, 0, 297, 0], ["Motorola One Macro", 327, 0, 0, 0], ["Realme 11 5G", 347, 0, 0, 0], ["Realme C55", 347, 0, 0, 0], ["Realme C61", 337, 0, 0, 0], ["Realme C63", 337, 0, 0, 0], ["Realme C67 5G", 347, 0, 0, 0], ["Realme C71", 347, 0, 0, 0], ["Realme C75", 347, 0, 0, 0], ["Realme C75X", 347, 0, 0, 0], ["Realme N61", 337, 0, 0, 0], ["Realme N63", 337, 0, 0, 0], ["Samsung Galaxy A01", 347, 0, 0, 0], ["Samsung Galaxy A01 Core", 337, 0, 0, 0], ["Samsung Galaxy A02", 347, 0, 297, 0], ["Samsung Galaxy A02S", 347, 0, 297, 0], ["Samsung Galaxy A03", 407, 0, 297, 0], ["Samsung Galaxy A03 Core", 347, 0, 297, 0], ["Samsung Galaxy A03S", 337, 0, 297, 0], ["Samsung Galaxy A04", 327, 0, 297, 0], ["Samsung Galaxy A04E", 347, 0, 297, 0], ["Samsung Galaxy A04S", 337, 0, 0, 0], ["Samsung Galaxy A05", 357, 0, 297, 0], ["Samsung Galaxy A05S", 337, 0, 307, 0], ["Samsung Galaxy A06", 347, 0, 0, 0], ["Samsung Galaxy A06 4G", 337, 0, 0, 0], ["Samsung Galaxy A06 5G", 417, 0, 0, 0], ["Samsung Galaxy A07", 347, 0, 0, 0], ["Samsung Galaxy A10", 337, 0, 0, 0], ["Samsung Galaxy A10S", 327, 0, 287, 0], ["Samsung Galaxy A11", 337, 0, 297, 0], ["Samsung Galaxy A12", 387, 0, 297, 0], ["Samsung Galaxy A13", 337, 0, 0, 0], ["Samsung Galaxy A13 4G", 407, 0, 297, 0], ["Samsung Galaxy A13 5G", 347, 0, 0, 0], ["Samsung Galaxy A14", 0, 0, 297, 0], ["Samsung Galaxy A14 4G", 367, 0, 0, 0], ["Samsung Galaxy A14 5G", 407, 0, 0, 0], ["Samsung Galaxy A15", 547, 697, 297, 0], ["Samsung Galaxy A16", 347, 577, 0, 0], ["Samsung Galaxy A16 4G", 507, 737, 0, 0], ["Samsung Galaxy A16 5G", 487, 617, 0, 0], ["Samsung Galaxy A17", 347, 737, 0, 0], ["Samsung Galaxy A20", 367, 517, 297, 0], ["Samsung Galaxy A20S", 347, 0, 0, 0], ["Samsung Galaxy A21S", 337, 0, 297, 0], ["Samsung Galaxy A22", 0, 617, 0, 0], ["Samsung Galaxy A22 4G", 527, 527, 0, 0], ["Samsung Galaxy A22 5G", 347, 0, 0, 0], ["Samsung Galaxy A23", 337, 0, 0, 0], ["Samsung Galaxy A23 4G", 357, 0, 0, 0], ["Samsung Galaxy A23 5G", 357, 0, 0, 0], ["Samsung Galaxy A24", 497, 697, 317, 0], ["Samsung Galaxy A25", 677, 677, 317, 0], ["Samsung Galaxy A26", 347, 577, 0, 0], ["Samsung Galaxy A30", 357, 547, 297, 0], ["Samsung Galaxy A30S", 357, 577, 0, 0], ["Samsung Galaxy A31", 407, 627, 0, 0], ["Samsung Galaxy A32", 327, 537, 0, 0], ["Samsung Galaxy A32 4G", 517, 667, 0, 0], ["Samsung Galaxy A32 5G", 317, 0, 0, 0], ["Samsung Galaxy A33", 0, 657, 0, 0], ["Samsung Galaxy A34", 397, 717, 297, 0], ["Samsung Galaxy A35", 0, 697, 0, 0], ["Samsung Galaxy A36", 0, 687, 0, 0], ["Samsung Galaxy A50", 357, 547, 297, 0], ["Samsung Galaxy A50S", 357, 0, 0, 0], ["Samsung Galaxy A51", 357, 717, 297, 0], ["Samsung Galaxy A52", 697, 697, 0, 0], ["Samsung Galaxy A52S", 697, 697, 0, 0], ["Samsung Galaxy A53", 0, 697, 0, 0], ["Samsung Galaxy A53 5G", 0, 737, 0, 0], ["Samsung Galaxy A54", 417, 687, 297, 0], ["Samsung Galaxy A55", 457, 697, 0, 0], ["Samsung Galaxy A70", 377, 737, 0, 0], ["Samsung Galaxy A71", 367, 687, 0, 0], ["Samsung Galaxy A72", 0, 717, 0, 0], ["Samsung Galaxy A73", 0, 737, 0, 0], ["Samsung Galaxy F04", 327, 0, 0, 0], ["Samsung Galaxy F13", 337, 0, 0, 0], ["Samsung Galaxy F16", 597, 577, 0, 0], ["Samsung Galaxy F17", 597, 0, 0, 0], ["Samsung Galaxy F23", 357, 0, 0, 0], ["Samsung Galaxy J2 Core", 317, 0, 0, 0], ["Samsung Galaxy J2 Prime", 0, 0, 247, 0], ["Samsung Galaxy J4", 327, 0, 297, 0], ["Samsung Galaxy J4 Core", 337, 0, 0, 0], ["Samsung Galaxy J4 Plus", 337, 0, 0, 0], ["Samsung Galaxy J5", 0, 0, 247, 0], ["Samsung Galaxy J5 Prime", 317, 0, 0, 0], ["Samsung Galaxy J6", 337, 0, 0, 0], ["Samsung Galaxy J6 Plus", 337, 0, 0, 0], ["Samsung Galaxy J7", 347, 0, 0, 0], ["Samsung Galaxy J7 Prime", 317, 0, 297, 0], ["Samsung Galaxy J8", 327, 0, 0, 0], ["Samsung Galaxy J8 Plus", 327, 0, 0, 0], ["Samsung Galaxy M02S", 327, 0, 0, 0], ["Samsung Galaxy M04", 327, 0, 0, 0], ["Samsung Galaxy M10", 337, 0, 0, 0], ["Samsung Galaxy M12", 317, 0, 297, 0], ["Samsung Galaxy M13", 337, 0, 0, 0], ["Samsung Galaxy M14", 337, 0, 297, 0], ["Samsung Galaxy M15", 497, 0, 0, 0], ["Samsung Galaxy M16", 597, 577, 0, 0], ["Samsung Galaxy M17", 597, 0, 0, 0], ["Samsung Galaxy M20", 337, 0, 0, 0], ["Samsung Galaxy M21", 0, 657, 0, 0], ["Samsung Galaxy M21S", 0, 657, 0, 0], ["Samsung Galaxy M23", 357, 0, 0, 0], ["Samsung Galaxy M23 5G", 407, 0, 0, 0], ["Samsung Galaxy M30", 0, 657, 0, 0], ["Samsung Galaxy M30S", 0, 657, 0, 0], ["Samsung Galaxy M31", 0, 637, 0, 0], ["Samsung Galaxy M33", 357, 0, 0, 0], ["Samsung Galaxy M34", 697, 0, 0, 0], ["Samsung Galaxy M51", 707, 697, 0, 0], ["Samsung Galaxy M53 5G", 0, 697, 0, 0], ["Samsung Galaxy M54", 727, 0, 0, 0], ["Samsung Galaxy M55", 0, 697, 0, 0], ["Samsung Galaxy M62", 697, 0, 0, 0], ["Samsung Galaxy Note 11", 0, 0, 297, 0], ["Samsung Galaxy S20 FE", 607, 707, 297, 0], ["Samsung Galaxy S21 FE", 817, 0, 0, 0], ["Samsung Galaxy S21 FE 5G", 0, 0, 297, 0], ["Samsung Galaxy S21 Ultra", 0, 1417, 0, 0], ["Samsung Galaxy S22 Ultra", 0, 0, 297, 0], ["Samsung Galaxy S24 Ultra", 0, 1647, 0, 0], ["Xiaomi Mi 11 Lite", 0, 0, 297, 0], ["Xiaomi Mi 8 Lite", 327, 0, 297, 0], ["Xiaomi Mi 9T", 0, 0, 297, 0], ["Xiaomi Poco C3", 327, 0, 0, 0], ["Xiaomi Poco C31", 337, 0, 0, 0], ["Xiaomi Poco C40", 337, 0, 0, 0], ["Xiaomi Poco C55", 347, 0, 0, 0], ["Xiaomi Poco C61", 337, 0, 0, 0], ["Xiaomi Poco C65", 347, 0, 0, 0], ["Xiaomi Poco C71", 347, 0, 0, 0], ["Xiaomi Poco C75", 337, 0, 0, 0], ["Xiaomi Poco C85", 347, 0, 0, 0], ["Xiaomi Poco M3", 337, 0, 0, 0], ["Xiaomi Poco M3 Pro 5G", 347, 0, 0, 0], ["Xiaomi Poco M4", 347, 0, 0, 0], ["Xiaomi Poco M4 Pro", 337, 0, 0, 0], ["Xiaomi Poco M5", 347, 0, 0, 0], ["Xiaomi Poco M5S", 347, 0, 0, 0], ["Xiaomi Poco M6 Pro 5G", 337, 0, 0, 0], ["Xiaomi Poco M7 Pro 5G", 527, 0, 0, 0], ["Xiaomi Poco X3", 357, 0, 317, 0], ["Xiaomi Poco X4 Pro 5G", 0, 0, 297, 0], ["Xiaomi Poco X5", 337, 0, 297, 0], ["Xiaomi Poco X5 5G", 427, 0, 297, 0], ["Xiaomi Poco X6 5G", 877, 0, 0, 0], ["Xiaomi Poco X6 Pro", 0, 927, 317, 0], ["Xiaomi Poco X6 Pro 4G", 0, 837, 0, 0], ["Xiaomi Redmi 10", 347, 0, 0, 0], ["Xiaomi Redmi 10A", 0, 0, 297, 0], ["Xiaomi Redmi 10C", 337, 0, 297, 0], ["Xiaomi Redmi 10X", 337, 0, 0, 0], ["Xiaomi Redmi 12", 337, 0, 307, 0], ["Xiaomi Redmi 12C", 347, 0, 0, 0], ["Xiaomi Redmi 13", 337, 0, 0, 0], ["Xiaomi Redmi 13C", 347, 0, 297, 0], ["Xiaomi Redmi 14C", 417, 0, 0, 0], ["Xiaomi Redmi 15C", 437, 0, 0, 0], ["Xiaomi Redmi 4A", 337, 0, 0, 0], ["Xiaomi Redmi 7", 0, 0, 287, 0], ["Xiaomi Redmi 9", 337, 0, 0, 0], ["Xiaomi Redmi 9 Prime", 347, 0, 0, 0], ["Xiaomi Redmi 9A", 337, 0, 0, 0], ["Xiaomi Redmi 9T", 337, 0, 0, 0], ["Xiaomi Redmi A1", 337, 0, 0, 0], ["Xiaomi Redmi A3", 337, 0, 0, 0], ["Xiaomi Redmi A5", 347, 0, 0, 0], ["Xiaomi Redmi Note 10", 417, 0, 0, 0], ["Xiaomi Redmi Note 10 4G", 327, 0, 0, 0], ["Xiaomi Redmi Note 10 5G", 347, 0, 0, 0], ["Xiaomi Redmi Note 10 Pro", 467, 0, 0, 0], ["Xiaomi Redmi Note 10S", 417, 0, 0, 0], ["Xiaomi Redmi Note 10T", 347, 0, 0, 0], ["Xiaomi Redmi Note 11", 347, 677, 0, 0], ["Xiaomi Redmi Note 11 Pro 4G", 477, 0, 0, 0], ["Xiaomi Redmi Note 11 Pro 5G", 0, 0, 297, 0], ["Xiaomi Redmi Note 11E", 347, 0, 0, 0], ["Xiaomi Redmi Note 11S", 427, 687, 0, 0], ["Xiaomi Redmi Note 12", 337, 0, 0, 0], ["Xiaomi Redmi Note 12 4G", 517, 0, 0, 0], ["Xiaomi Redmi Note 12 5G", 427, 677, 297, 0], ["Xiaomi Redmi Note 12 Pro 4G", 457, 677, 0, 0], ["Xiaomi Redmi Note 12 Pro 5G", 0, 0, 297, 0], ["Xiaomi Redmi Note 12R", 347, 0, 0, 0], ["Xiaomi Redmi Note 12S", 247, 677, 0, 0], ["Xiaomi Redmi Note 13", 527, 0, 0, 0], ["Xiaomi Redmi Note 13 4G", 417, 717, 0, 0], ["Xiaomi Redmi Note 13 Pro", 0, 0, 317, 0], ["Xiaomi Redmi Note 13 Pro 4G", 527, 0, 0, 0], ["Xiaomi Redmi Note 13 Pro 5G", 877, 0, 0, 0], ["Xiaomi Redmi Note 13T", 0, 0, 317, 0], ["Xiaomi Redmi Note 14", 527, 0, 0, 0], ["Xiaomi Redmi Note 14 4G", 477, 717, 297, 0], ["Xiaomi Redmi Note 50", 337, 0, 0, 0], ["Xiaomi Redmi Note 5G", 517, 0, 0, 0], ["Xiaomi Redmi Note 6", 0, 0, 297, 0], ["Xiaomi Redmi Note 60", 457, 0, 0, 0], ["Xiaomi Redmi Note 60X", 347, 0, 0, 0], ["Xiaomi Redmi Note 7", 347, 0, 297, 0], ["Xiaomi Redmi Note 7 Pro", 347, 0, 0, 0], ["Xiaomi Redmi Note 8", 357, 0, 287, 0], ["Xiaomi Redmi Note 8 Pro", 337, 0, 0, 0], ["Xiaomi Redmi Note 8T", 0, 0, 297, 0], ["Xiaomi Redmi Note 9", 347, 0, 0, 0], ["Xiaomi Redmi Note 9 Pro", 377, 0, 0, 0], ["Xiaomi Redmi Note 9 Pro 5G", 347, 0, 0, 0], ["Xiaomi Redmi Note 9S", 377, 0, 0, 0], ["iPhone 11", 447, 0, 397, 0], ["iPhone 11 Pro", 0, 0, 487, 0], ["iPhone 11 Pro Max", 627, 817, 497, 0], ["iPhone 12", 0, 0, 437, 0], ["iPhone 12 Pro Max", 637, 1077, 497, 547], ["iPhone 12 mini", 0, 0, 0, 477], ["iPhone 13", 597, 887, 457, 507], ["iPhone 13 Pro", 0, 1077, 477, 537], ["iPhone 13 Pro Max", 607, 1017, 497, 547], ["iPhone 13 mini", 0, 0, 0, 487], ["iPhone 14", 597, 897, 467, 0], ["iPhone 14 Pro", 0, 1117, 517, 577], ["iPhone 14 Pro Max", 772, 1087, 537, 557], ["iPhone 15", 637, 1177, 507, 547], ["iPhone 15 Pro", 0, 1117, 547, 587], ["iPhone 15 Pro Max", 717, 1087, 587, 0], ["iPhone 16", 0, 1177, 0, 0], ["iPhone 16 Pro Max", 1337, 0, 0, 0], ["iPhone 6 Plus", 367, 0, 0, 0], ["iPhone 7", 377, 0, 337, 0], ["iPhone 7 Plus", 377, 0, 367, 0], ["iPhone 8", 377, 0, 337, 0], ["iPhone 8 Plus", 377, 0, 357, 0], ["iPhone SE", 377, 0, 0, 0], ["iPhone X", 487, 597, 397, 0], ["iPhone XR", 447, 0, 407, 0], ["iPhone XS", 0, 0, 417, 0], ["iPhone XS Max", 457, 697, 417, 0]];
+let aparelhoSel=null,servicoSel=null;
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const POPULARES=['iPhone 11','iPhone 13','iPhone 13 Pro Max','Samsung Galaxy A54','Samsung Galaxy A34','Xiaomi Redmi 13C','Xiaomi Redmi Note 13 4G','Motorola Moto G84'];
+function combina(nome,q){
+ if(!q)return POPULARES.includes(nome);
+ const n=norm(nome);
+ if(n.includes(q))return true;
+ const semMarca=n.replace(/^(samsunggalaxy|apple|xiaomi|motorolamoto|motorola)/,'');
+ return semMarca.includes(q)||q.replace(/^(samsung|galaxy|apple|xiaomi|motorola|moto)/,'')===semMarca.slice(0,q.length);
 }
-document.getElementById('busca-modelo').addEventListener('input',renderPrecos);
-document.querySelectorAll('#chips-servico .chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#chips-servico .chip').forEach(x=>x.classList.remove('ativo'));b.classList.add('ativo');servicoAtual=b.dataset.servico;renderPrecos();}));
-renderPrecos();
+function renderModelos(){
+ const q=norm($('busca-aparelho').value);
+ let lista=APARELHOS.filter(a=>combina(a[0],q));
+ if(!q)lista=POPULARES.map(p=>APARELHOS.find(a=>a[0]===p)).filter(Boolean);
+ lista=lista.slice(0,24);
+ $('grade-modelos').innerHTML=lista.length?lista.map(a=>'<button class="modelo-btn'+(aparelhoSel&&aparelhoSel[0]===a[0]?' sel':'')+'" data-modelo="'+a[0]+'">'+a[0]+'</button>').join('')
+ :'<div class="analise">Não encontramos esse modelo no catálogo. Sem problema: escolha "Outro defeito" no formulário abaixo ou chame no WhatsApp que analisamos para você.<br><a href="https://wa.me/5531920087911?text='+encodeURIComponent('Olá! Vim pela página da APEX 031 e quero um orçamento para meu aparelho.')+'" target="_blank" rel="noopener">Pedir análise no WhatsApp</a></div>';
+ document.querySelectorAll('.modelo-btn').forEach(b=>b.addEventListener('click',()=>{
+  aparelhoSel=APARELHOS.find(a=>a[0]===b.dataset.modelo);servicoSel=null;
+  $('busca-aparelho').value=aparelhoSel[0];renderModelos();
+  $('titulo-servico').textContent='O que precisa fazer no '+aparelhoSel[0]+'?';
+  $('etapa-servico').classList.remove('oculto');$('etapa-qualidade').classList.add('oculto');
+  document.querySelectorAll('.servico-btn').forEach(x=>x.classList.remove('sel'));
+  $('passo2').classList.add('on');$('passo3').classList.remove('on');
+  $('etapa-servico').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }));
+}
+function cartao(qualidade,descricao,preco,aviso,premium){
+ const servico=servicoSel==='tela'?'troca de tela':'troca de bateria';
+ const msg=encodeURIComponent('Olá! Vim pela página da APEX 031 e quero fazer '+servico+' do '+aparelhoSel[0]+' ('+qualidade+') por R$ '+preco+' no Pix.');
+ return '<article class="qualidade'+(premium?' premium':'')+'"><div class="tag">'+qualidade+'</div><h3>'+aparelhoSel[0]+'</h3><p>'+descricao+'</p>'
+ +(aviso?'<p class="aviso">'+aviso+'</p>':'')
+ +'<div class="valor">R$ '+preco+' <small>no Pix</small></div>'
+ +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias</li><li>Capinha e película de brinde</li><li>Busca e entrega na região</li><li>No cartão, parcelas redondas</li></ul>'
+ +'<a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero este serviço</a></article>';
+}
+function renderQualidades(){
+ const box=$('grade-qualidades');$('etapa-qualidade').classList.remove('oculto');$('passo3').classList.add('on');
+ if(servicoSel==='outro'){
+  $('titulo-qualidade').textContent='Análise do defeito';
+  const msg=encodeURIComponent('Olá! Vim pela página da APEX 031. Meu '+aparelhoSel[0]+' está com um defeito e quero uma análise/orçamento.');
+  box.innerHTML='<div class="analise"><strong>'+aparelhoSel[0]+'</strong><br>Esse tipo de defeito precisa de análise antes do preço, para não cobrar errado nem trocar peça à toa. Conte o que aconteceu no WhatsApp ou no formulário abaixo.<br><a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Pedir análise no WhatsApp</a></div>';
+  return;
+ }
+ $('titulo-qualidade').textContent='Escolha a qualidade da peça';
+ const bio=/Samsung Galaxy (A3[3-6]|A5[2-6]|S2\d|Note)/.test(aparelhoSel[0]);
+ let html='';
+ if(servicoSel==='tela'){
+  if(aparelhoSel[1])html+=cartao('Essencial','Tela de reposição com ótimo custo-benefício para voltar a usar o aparelho no dia a dia.',aparelhoSel[1],bio?'Atenção: neste modelo a biometria fica na tela e pode ser afetada nesta qualidade. Para manter a digital, escolha a Premium.':'',false);
+  if(aparelhoSel[2])html+=cartao('Premium · OLED','Cores vivas, preto de verdade, brilho alto e qualidade próxima da original.',aparelhoSel[2],'',true);
+ }else{
+  if(aparelhoSel[3])html+=cartao('Premium · HK','Bateria de qualidade para restaurar a autonomia do aparelho.',aparelhoSel[3],'',true);
+  if(aparelhoSel[4])html+=cartao('Premium · HK com calibração','Bateria calibrada, com a saúde exibida corretamente nas configurações.',aparelhoSel[4],'',true);
+ }
+ if(!html){
+  const servico=servicoSel==='tela'?'troca de tela':'troca de bateria';
+  const msg=encodeURIComponent('Olá! Vim pela página da APEX 031 e quero orçamento de '+servico+' para o '+aparelhoSel[0]+'.');
+  html='<div class="analise">Ainda não temos preço fechado de '+(servicoSel==='tela'?'tela':'bateria')+' para o <strong>'+aparelhoSel[0]+'</strong> no catálogo. Chame no WhatsApp que consultamos a peça e passamos o valor.<br><a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a></div>';
+ }
+ box.innerHTML=html;
+}
+$('busca-aparelho').addEventListener('input',renderModelos);
+document.querySelectorAll('.servico-btn').forEach(b=>b.addEventListener('click',()=>{
+ servicoSel=b.dataset.servico;
+ document.querySelectorAll('.servico-btn').forEach(x=>x.classList.toggle('sel',x===b));
+ renderQualidades();
+ $('etapa-qualidade').scrollIntoView({behavior:'smooth',block:'nearest'});
+}));
+renderModelos();
 </script>
 <section class="secao" id="orcamento">
 <div class="rotulo">Orçamento</div>
