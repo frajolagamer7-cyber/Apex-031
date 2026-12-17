@@ -186,7 +186,7 @@ footer b{color:var(--prata);letter-spacing:2px}footer b i{color:var(--vermelho2)
 <p class="sub">Escolha o aparelho, o serviço e a qualidade da peça. O valor final aparece na hora, sem surpresa: peça, mão de obra qualificada, garantia de 90 dias, capinha e película de brinde, busca e entrega na região.</p>
 <div class="passos-preco"><span id="passo1" class="on">1 · Aparelho</span><span id="passo2">2 · Serviço</span><span id="passo3">3 · Qualidade e preço</span></div>
 <div class="rotulo-preco">Qual aparelho você quer arrumar?</div>
-<input id="busca-aparelho" type="search" placeholder="Digite: iPhone 11, Galaxy A54, Redmi 13C, Moto G84..." autocomplete="off">
+<input id="busca-aparelho" type="search" placeholder="Digite: iPhone 11, Galaxy A54, Redmi 13C, Moto G84..." autocomplete="off"><div class="ajuda-modelo"><button type="button" onclick="abrirAjudaModelo()">Não sei o modelo do meu celular</button></div>
 <div class="grade-modelos" id="grade-modelos"></div>
 <div id="etapa-servico" class="oculto">
 <div class="rotulo-preco" id="titulo-servico">O que precisa fazer?</div>
@@ -396,5 +396,27 @@ var texto='Olá! Vim pela página da APEX 031 e quero um orçamento.%0A%0A'+'Nom
 window.open('https://wa.me/5531920087911?text='+texto,'_blank');
 });
 </script>
+<style>
+.ajuda-modelo{margin:10px 0}.ajuda-modelo button{background:none;border:1px solid #e30613;color:#ffb3b8;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+.popup-fundo{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:99;padding:18px}
+.popup-fundo.aberto{display:flex}
+.popup{background:linear-gradient(160deg,#1c1c1e,#070707);border:1px solid #e30613;border-radius:22px;max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:24px;color:#eee}
+.popup h3{color:#fff;margin-top:0}.popup .fechar{float:right;background:#e30613;color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer}
+.popup ol{line-height:1.6;padding-left:20px}.popup .exemplo{background:#111;border:1px dashed #555;border-radius:14px;padding:14px;margin:12px 0;font-family:monospace}
+.popup .exemplo b{color:#ff5964}
+</style>
+<script>
+function abrirAjudaModelo(){document.getElementById('popup-modelo').classList.add('aberto')}
+function fecharAjudaModelo(){document.getElementById('popup-modelo').classList.remove('aberto')}
+</script>
+<div class="popup-fundo" id="popup-modelo" onclick="if(event.target===this)fecharAjudaModelo()"><div class="popup" role="dialog" aria-label="Como achar o modelo do celular">
+<button class="fechar" onclick="fecharAjudaModelo()" aria-label="Fechar">×</button>
+<h3>Não sabe o modelo do seu celular?</h3>
+<p><strong>No iPhone:</strong></p><ol><li>Abra <strong>Ajustes</strong></li><li>Toque em <strong>Geral</strong></li><li>Toque em <strong>Sobre</strong></li><li>Veja o campo <strong>Nome do Modelo</strong></li></ol>
+<div class="exemplo">Ajustes › Geral › Sobre<br>Nome do Modelo: <b>iPhone 11</b></div>
+<p><strong>No Android (Samsung, Xiaomi, Motorola):</strong></p><ol><li>Abra <strong>Configurações</strong></li><li>Role até <strong>Sobre o telefone</strong></li><li>Veja o <strong>nome do modelo</strong> no topo</li></ol>
+<div class="exemplo">Configurações › Sobre o telefone<br>Modelo: <b>Galaxy A54</b> / <b>Redmi 13C</b> / <b>Moto G14</b></div>
+<p>Também costuma estar escrito na caixa do aparelho e na parte de trás. Achou? É só digitar aqui em cima, do seu jeito mesmo, que a gente encontra.</p>
+</div></div>
 </body>
 </html>
