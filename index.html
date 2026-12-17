@@ -675,5 +675,23 @@ function fecharAjudaModelo(){document.getElementById('popup-modelo').classList.r
   .hero h1{font-size:68px}
 }
 </style>
+<style id="correcao-logo-responsivo">
+/* Correção: símbolo e nome são imagens diferentes; nunca recortar a logo */
+.marca{flex:0 1 auto;min-width:0}
+.marca>img{width:40px;height:auto;flex:none;object-fit:contain}
+.nome-topo{flex:0 1 auto;min-width:0}
+.nome-topo img{width:158px;max-width:42vw;height:auto;object-fit:contain}
+.topo-in{gap:18px}
+.topo nav{flex:none;white-space:nowrap}
+img{max-width:100%}
+@media(max-width:900px){.topo nav a:not(.cta){display:none}.topo a{margin-left:0}}
+@media(max-width:480px){.topo-in{padding:10px 14px}.marca{gap:8px}.marca>img{width:34px}.nome-topo img{width:min(132px,38vw)}.marca small{font-size:8px;letter-spacing:1.2px}.topo a.cta{padding:9px 13px;font-size:13px}}
+@media(min-width:1024px){
+ .marca{flex:none}
+ .marca>img{width:46px;height:auto;object-fit:contain}
+ .nome-topo{flex:none}
+ .nome-topo img{width:176px;max-width:none;height:auto;object-fit:contain}
+}
+</style>
 </body>
 </html>
