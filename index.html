@@ -526,27 +526,57 @@ function renderCombo(box){
   c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();escolher();}});
  });
 }
+// Mão de obra de "Outro defeito" por nível do aparelho: quanto mais caro e complexo,
+// mais difícil e arriscado desmontar (ex.: botão power de iPhone exige abrir quase tudo),
+// então a faixa sobe. Valores sempre redondos, de R$ 10 em R$ 10.
+const NIVEIS_APARELHO={
+ 'android-basico':{rotulo:'Android básico',fator:0.8},
+ 'android-intermediario':{rotulo:'Android intermediário',fator:1},
+ 'iphone-antigo':{rotulo:'iPhone antigo, XR ou 11',fator:1.25},
+ 'iphone-12-14':{rotulo:'iPhone 12 a 14',fator:1.5},
+ 'android-topo':{rotulo:'Android topo de linha',fator:2.25},
+ 'iphone-pro':{rotulo:'iPhone Pro, Pro Max, 15 ou 16',fator:3}
+};
+function nivelAparelho(nome){
+ const n=(nome||'').toLowerCase();
+ if(n.startsWith('iphone')){
+  if(/\bpro\b|iphone 1[56]\b/.test(n))return 'iphone-pro';
+  if(/iphone 1[234]\b/.test(n))return 'iphone-12-14';
+  return 'iphone-antigo';
+ }
+ if(/galaxy (s\d|note|z fold|z flip)|edge 50|poco x6 pro|xiaomi 1[3-9]\b/.test(n))return 'android-topo';
+ if(/galaxy (a[3-9]\d|m[3-9]\d|f2\d)|redmi note|poco [mx]|moto g[5-9]\d|moto one|edge|realme 11|mi 9t|mi 11/.test(n))return 'android-intermediario';
+ return 'android-basico';
+}
 const DEFEITOS=[
- {id:'conector',nome:'Conector de carga',desc:'Não carrega ou carrega falhando',faixa:'Mão de obra estimada: <b>R$ 80–120</b>',faixaTexto:'mão de obra estimada de R$ 80–120'},
- {id:'alto-falante',nome:'Alto-falante',desc:'Som baixo, chiando ou sem som',faixa:'Mão de obra estimada: <b>R$ 60–100</b>',faixaTexto:'mão de obra estimada de R$ 60–100'},
- {id:'microfone',nome:'Microfone',desc:'Ninguém te ouve na ligação ou no áudio',faixa:'Mão de obra estimada: <b>R$ 60–100</b>',faixaTexto:'mão de obra estimada de R$ 60–100'},
- {id:'camera-traseira',nome:'Câmera traseira',desc:'Foto borrada, tremendo ou sem imagem',faixa:'Mão de obra estimada: <b>R$ 80–150</b>',faixaTexto:'mão de obra estimada de R$ 80–150'},
- {id:'camera-frontal',nome:'Câmera frontal',desc:'Selfie borrada ou sem imagem',faixa:'Mão de obra estimada: <b>R$ 80–150</b>',faixaTexto:'mão de obra estimada de R$ 80–150'},
- {id:'tampa',nome:'Tampa traseira',desc:'Trincada, quebrada ou descolando',faixa:'Mão de obra estimada: <b>R$ 60–100</b>',faixaTexto:'mão de obra estimada de R$ 60–100'},
- {id:'botoes',nome:'Botões (volume/power)',desc:'Botão duro, afundado ou sem funcionar',faixa:'Mão de obra estimada: <b>R$ 60–100</b>',faixaTexto:'mão de obra estimada de R$ 60–100'},
- {id:'antena-wifi',nome:'Antena Wi-Fi',desc:'Wi-Fi fraco, caindo ou não conecta',faixa:'Mão de obra estimada: <b>R$ 60–100</b>',faixaTexto:'mão de obra estimada de R$ 60–100'},
- {id:'vibracao',nome:'Vibração',desc:'Não vibra ou vibra estranho',faixa:'Mão de obra estimada: <b>R$ 50–80</b>',faixaTexto:'mão de obra estimada de R$ 50–80'},
- {id:'face-id',nome:'Face ID / biometria',desc:'Não reconhece o rosto ou a digital. Precisa de análise: nem sempre volta a funcionar como o original.',faixa:'Análise estimada: <b>R$ 80–150</b>',faixaTexto:'análise estimada de R$ 80–150'},
- {id:'placa',nome:'Placa (não liga)',desc:'Aparelho morto, não liga nem carrega',faixa:'Diagnóstico estimado: <b>R$ 80–150</b>',faixaTexto:'diagnóstico estimado de R$ 80–150'},
- {id:'molhou',nome:'Molhou / oxidação',desc:'Caiu na água ou pegou umidade',faixa:'Diagnóstico estimado: <b>R$ 80–150</b>',faixaTexto:'diagnóstico estimado de R$ 80–150'},
- {id:'outro',nome:'Outro (descrever)',desc:'Não achou na lista? Conta pra gente',faixa:'Valor após a análise da sua descrição',faixaTexto:'valor após análise'}
+ {id:'conector',nome:'Conector de carga',desc:'Não carrega ou carrega falhando',rotulo:'Mão de obra estimada',min:80,max:120},
+ {id:'alto-falante',nome:'Alto-falante',desc:'Som baixo, chiando ou sem som',rotulo:'Mão de obra estimada',min:60,max:100},
+ {id:'microfone',nome:'Microfone',desc:'Ninguém te ouve na ligação ou no áudio',rotulo:'Mão de obra estimada',min:60,max:100},
+ {id:'camera-traseira',nome:'Câmera traseira',desc:'Foto borrada, tremendo ou sem imagem',rotulo:'Mão de obra estimada',min:80,max:150},
+ {id:'camera-frontal',nome:'Câmera frontal',desc:'Selfie borrada ou sem imagem',rotulo:'Mão de obra estimada',min:80,max:150},
+ {id:'tampa',nome:'Tampa traseira',desc:'Trincada, quebrada ou descolando',rotulo:'Mão de obra estimada',min:60,max:100},
+ {id:'botoes',nome:'Botões (volume/power)',desc:'Botão duro, afundado ou sem funcionar',rotulo:'Mão de obra estimada',min:60,max:100},
+ {id:'antena-wifi',nome:'Antena Wi-Fi',desc:'Wi-Fi fraco, caindo ou não conecta',rotulo:'Mão de obra estimada',min:60,max:100},
+ {id:'vibracao',nome:'Vibração',desc:'Não vibra ou vibra estranho',rotulo:'Mão de obra estimada',min:50,max:80},
+ {id:'face-id',nome:'Face ID / biometria',desc:'Não reconhece o rosto ou a digital. Precisa de análise: nem sempre volta a funcionar como o original.',rotulo:'Análise estimada',min:80,max:150},
+ {id:'placa',nome:'Placa (não liga)',desc:'Aparelho morto, não liga nem carrega',rotulo:'Diagnóstico estimado',min:80,max:150},
+ {id:'molhou',nome:'Molhou / oxidação',desc:'Caiu na água ou pegou umidade',rotulo:'Diagnóstico estimado',min:80,max:150},
+ {id:'outro',nome:'Outro (descrever)',desc:'Não achou na lista? Conta pra gente'}
 ];
+function faixaDefeito(d,nomeAparelho){
+ if(d.min==null)return {html:'Valor após a análise da sua descrição',texto:'valor após análise'};
+ const fator=NIVEIS_APARELHO[nivelAparelho(nomeAparelho||(aparelhoSel&&aparelhoSel[0]))].fator;
+ const arredonda=v=>Math.max(10,Math.round(v*fator/10)*10);
+ const min=arredonda(d.min),max=arredonda(d.max);
+ return {html:d.rotulo+': <b>R$ '+min+'–'+max+'</b>',
+  texto:d.rotulo.charAt(0).toLowerCase()+d.rotulo.slice(1)+' de R$ '+min+'–'+max+' para este aparelho'};
+}
 const PAGAMENTOS_OUTRO=['À vista no Pix ou dinheiro','1x no cartão','2x no cartão','3x no cartão','4x no cartão','5x no cartão','6x no cartão','7x no cartão','8x no cartão','9x no cartão','10x no cartão','11x no cartão','12x no cartão'];
 function mensagemOutro(){
  const escolhidos=DEFEITOS.filter(d=>defeitosSel.has(d.id));
  const blocos=['Olá! Vim pela página da APEX 031 e quero uma análise e um orçamento.',
   campo('Aparelho',aparelhoSel[0]),
-  '*Defeitos selecionados:*\n'+escolhidos.map(d=>'• '+d.nome+' — '+d.faixaTexto).join('\n')];
+  '*Defeitos selecionados:*\n'+escolhidos.map(d=>'• '+d.nome+' — '+faixaDefeito(d).texto).join('\n')];
  if(descricaoOutro.trim())blocos.push(campo('Descrição',descricaoOutro.trim()));
  blocos.push(campo('Pagamento',pagamentoOutro));
  blocosFechamento('cli-',null,pagamentoOutro).forEach(b=>blocos.push(b));
@@ -556,7 +586,7 @@ function atualizarResumoOutro(){
  const escolhidos=DEFEITOS.filter(d=>defeitosSel.has(d.id));
  const lista=$('outro-lista');
  if(lista)lista.innerHTML=escolhidos.length
-  ?escolhidos.map(d=>'<li>'+d.nome+' — '+d.faixaTexto+'</li>').join('')
+  ?escolhidos.map(d=>'<li>'+d.nome+' — '+faixaDefeito(d).texto+'</li>').join('')
   :'<li>Nenhum defeito selecionado ainda</li>';
  const pag=$('outro-pagamento-escolhido');
  if(pag)pag.textContent=pagamentoOutro;
@@ -570,9 +600,9 @@ function atualizarResumoOutro(){
 function renderOutro(box){
  $('titulo-qualidade').textContent='O que está acontecendo com o '+aparelhoSel[0]+'?';
  box.innerHTML='<div class="outro-wrap">'
- +'<p class="outro-instrucao"><strong>Como funciona:</strong> toque no defeito para selecionar. <strong>Pode escolher duas ou mais opções juntas!</strong> — os escolhidos ficam marcados em vermelho. Para tirar, toque de novo. A faixa mostrada é só a <strong>mão de obra estimada</strong>; a peça, quando precisa trocar, é confirmada com você antes.</p>'
+ +'<p class="outro-instrucao"><strong>Como funciona:</strong> toque no defeito para selecionar. <strong>Pode escolher duas ou mais opções juntas!</strong> — os escolhidos ficam marcados em vermelho. Para tirar, toque de novo. A faixa mostrada é só a <strong>mão de obra estimada para este aparelho</strong> — aparelho mais caro e complexo custa mais para desmontar com segurança. A peça, quando precisa trocar, é confirmada com você antes.</p>'
  +'<div class="grade-defeitos" id="grade-defeitos">'
- +DEFEITOS.map(d=>'<button type="button" class="defeito-btn'+(defeitosSel.has(d.id)?' sel':'')+'" data-defeito="'+d.id+'" aria-pressed="'+defeitosSel.has(d.id)+'"><span class="def-check">✓</span><span class="def-nome">'+d.nome+'</span><span class="def-desc">'+d.desc+'</span><span class="def-faixa">'+d.faixa+'</span><span class="def-peca">Peça sob confirmação de disponibilidade</span></button>').join('')
+ +DEFEITOS.map(d=>'<button type="button" class="defeito-btn'+(defeitosSel.has(d.id)?' sel':'')+'" data-defeito="'+d.id+'" aria-pressed="'+defeitosSel.has(d.id)+'"><span class="def-check">✓</span><span class="def-nome">'+d.nome+'</span><span class="def-desc">'+d.desc+'</span><span class="def-faixa">'+faixaDefeito(d).html+'</span><span class="def-peca">Peça sob confirmação de disponibilidade</span></button>').join('')
  +'</div>'
  +'<div class="outro-desc oculto" id="outro-desc-wrap"><label for="outro-descricao">Descreva o defeito</label><textarea id="outro-descricao" placeholder="Ex.: caiu no chão e parou de sair som nas ligações..."></textarea></div>'
  +'<div class="pag-outro"><div class="pag-titulo">Como você prefere pagar?</div>'
