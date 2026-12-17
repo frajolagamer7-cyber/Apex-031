@@ -285,6 +285,8 @@ document.addEventListener('click',function(e){
  const el=e.target.closest('.parc'); if(!el)return;
  const box=el.closest('.parcelas'); box.querySelectorAll('.parc').forEach(x=>x.classList.remove('sel')); el.classList.add('sel');
  const out=box.parentElement.querySelector('.parc-escolha strong'); if(out)out.textContent=el.textContent;
+ const cartaoEl=el.closest('article'); const link=cartaoEl?cartaoEl.querySelector('a.wa-pag'):null;
+ if(link&&link.dataset.base)link.href='https://wa.me/5531920087911?text='+encodeURIComponent(decodeURIComponent(link.dataset.base)+'\nForma de pagamento escolhida: '+el.textContent);
 });
 function opcoesServico(servico){
  const bio=/Samsung Galaxy (A3[3-6]|A5[2-6]|S2\d|Note)/.test(aparelhoSel[0]);
@@ -300,19 +302,20 @@ function opcoesServico(servico){
 }
 function cartao(servico,op){
  const nome=servico==='tela'?'troca de tela':'troca de bateria';
- const msg=encodeURIComponent('Olá! Vim pela página da APEX 031 e quero fazer '+nome+' do '+aparelhoSel[0]+' ('+op.label+') por R$ '+op.preco+' no Pix.');
+ const base='Olá! Vim pela página da APEX 031 e quero fazer '+nome+' do '+aparelhoSel[0]+' ('+op.label+') por R$ '+op.preco+' à vista no Pix ou dinheiro.';
+ const msg=encodeURIComponent(base+'\nForma de pagamento escolhida: À vista no Pix ou dinheiro R$ '+op.preco);
  return '<article class="qualidade'+(op.premium?' premium':'')+'"><div class="tag">'+op.label+'</div><h3>'+aparelhoSel[0]+'</h3><p>'+op.desc+'</p>'
  +(op.aviso?'<p class="aviso">'+op.aviso+'</p>':'')
- +'<div class="valor">R$ '+op.preco+' <small>no Pix</small></div>'
+ +'<div class="valor">R$ '+op.preco+' <small>à vista</small></div>'
  +parcelas(op.preco)
  +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias</li><li>Capinha e película de brinde</li><li>Busca e entrega na região</li></ul>'
- +'<a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero este serviço</a></article>';
+ +'<a class="wa-pag" data-base="'+encodeURIComponent(base)+'" href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero este serviço</a></article>';
 }
 function cartaoEscolha(servico,op){
  const sel=qualidadeSel[servico]===op.id;
  return '<article class="qualidade clicavel'+(op.premium?' premium':'')+(sel?' sel':'')+'" data-servico="'+servico+'" data-qualidade="'+op.id+'" role="button" tabindex="0" aria-pressed="'+sel+'"><div class="tag">'+op.label+'</div><h3>'+(servico==='tela'?'Tela':'Bateria')+' · '+aparelhoSel[0]+'</h3><p>'+op.desc+'</p>'
  +(op.aviso?'<p class="aviso">'+op.aviso+'</p>':'')
- +'<div class="valor">R$ '+op.preco+' <small>no Pix</small></div>'
+ +'<div class="valor">R$ '+op.preco+' <small>à vista</small></div>'
  +'<div class="escolhida">✓ Qualidade escolhida</div></article>';
 }
 function renderCombo(box){
@@ -329,7 +332,8 @@ function renderCombo(box){
  const bat=opsBat.find(o=>o.id===qualidadeSel.bateria);
  const soma=tela.preco+bat.preco;
  const total=soma-DESCONTO_COMBO;
- const msg=encodeURIComponent('Olá! Vim pela página da APEX 031 e quero fazer os dois serviços juntos no meu '+aparelhoSel[0]+': troca de tela ('+tela.label+', R$ '+tela.preco+') + troca de bateria ('+bat.label+', R$ '+bat.preco+'). Total com desconto de R$ '+DESCONTO_COMBO+': R$ '+total+' no Pix.');
+ const baseCombo='Olá! Vim pela página da APEX 031 e quero fazer os dois serviços juntos no meu '+aparelhoSel[0]+': troca de tela ('+tela.label+', R$ '+tela.preco+') + troca de bateria ('+bat.label+', R$ '+bat.preco+'). Total com desconto de R$ '+DESCONTO_COMBO+': R$ '+total+' à vista no Pix ou dinheiro.';
+ const msg=encodeURIComponent(baseCombo+'\nForma de pagamento escolhida: À vista no Pix ou dinheiro R$ '+total);
  box.innerHTML=
   '<div class="grupo-qual"><h3>1 · Qualidade da tela</h3><div class="grade-qualidades">'+opsTela.map(o=>cartaoEscolha('tela',o)).join('')+'</div></div>'
  +'<div class="grupo-qual"><h3>2 · Qualidade da bateria</h3><div class="grade-qualidades">'+opsBat.map(o=>cartaoEscolha('bateria',o)).join('')+'</div></div>'
@@ -338,10 +342,10 @@ function renderCombo(box){
  +'<div class="linha-combo"><span>Troca de bateria ('+bat.label+')</span><strong>R$ '+bat.preco+'</strong></div>'
  +'<div class="linha-combo"><span>Desconto fazendo os dois juntos</span><strong>− R$ '+DESCONTO_COMBO+'</strong></div>'
  +'<p class="economia">Você economiza R$ '+DESCONTO_COMBO+' fazendo os dois juntos</p>'
- +'<div class="valor">R$ '+total+' <small>no Pix</small></div>'
+ +'<div class="valor">R$ '+total+' <small>à vista</small></div>'
  +parcelas(total)
  +'<ul><li>Preço final fechado, sem surpresa</li><li>Garantia de 90 dias nos dois serviços</li><li>Capinha e película de brinde</li><li>Busca e entrega na região</li></ul>'
- +'<a href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero os dois serviços</a></article>';
+ +'<a class="wa-pag" data-base="'+encodeURIComponent(baseCombo)+'" href="https://wa.me/5531920087911?text='+msg+'" target="_blank" rel="noopener">Quero os dois serviços</a></article>';
  box.querySelectorAll('.qualidade.clicavel').forEach(c=>{
   const escolher=()=>{qualidadeSel[c.dataset.servico]=c.dataset.qualidade;renderQualidades();};
   c.addEventListener('click',escolher);
