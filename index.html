@@ -125,7 +125,7 @@ footer b{color:var(--prata);letter-spacing:2px}footer b i{color:var(--vermelho2)
 <button class="servico-btn" data-servico="tela">Troca de tela<small>Tela quebrada, sem imagem ou sem toque</small></button>
 <button class="servico-btn" data-servico="bateria">Troca de bateria<small>Descarga rápido ou estufou</small></button>
 <button class="servico-btn" data-servico="outro">Outro defeito<small>Conector, som, câmera, placa e mais — escolha na lista</small></button>
-</div><p class="dica-servico"><strong>Como funciona:</strong> toque em um serviço para selecionar. Quer os dois? Toque em <strong>Troca de tela</strong> e depois em <strong>Troca de bateria</strong> — os dois ficam marcados em vermelho e você economiza R$ 45. Para desmarcar, toque de novo no serviço. É <strong>outro defeito</strong>? Toque em <strong>Outro defeito</strong> e escolha na lista que abre.</p></div>
+</div><p class="dica-servico"><strong>Como funciona:</strong> toque em um serviço para selecionar. <strong>Pode escolher duas opções juntas!</strong> Toque em <strong>Troca de tela</strong> e depois em <strong>Troca de bateria</strong> — os dois ficam marcados em vermelho e você economiza R$ 45. Para desmarcar, toque de novo no serviço. É <strong>outro defeito</strong>? Toque em <strong>Outro defeito</strong> e escolha na lista que abre.</p></div>
 <div id="etapa-qualidade" class="oculto">
 <div class="rotulo-preco" id="titulo-qualidade">Escolha a qualidade</div>
 <div class="grade-qualidades" id="grade-qualidades"></div>
@@ -393,7 +393,7 @@ function atualizarResumoOutro(){
 function renderOutro(box){
  $('titulo-qualidade').textContent='O que está acontecendo com o '+aparelhoSel[0]+'?';
  box.innerHTML='<div class="outro-wrap">'
- +'<p class="outro-instrucao"><strong>Como funciona:</strong> toque no defeito para selecionar. Pode escolher <strong>mais de um</strong> — os escolhidos ficam marcados em vermelho. Para tirar, toque de novo. A faixa mostrada é só a <strong>mão de obra estimada</strong>; a peça, quando precisa trocar, é confirmada com você antes.</p>'
+ +'<p class="outro-instrucao"><strong>Como funciona:</strong> toque no defeito para selecionar. <strong>Pode escolher duas ou mais opções juntas!</strong> — os escolhidos ficam marcados em vermelho. Para tirar, toque de novo. A faixa mostrada é só a <strong>mão de obra estimada</strong>; a peça, quando precisa trocar, é confirmada com você antes.</p>'
  +'<div class="grade-defeitos" id="grade-defeitos">'
  +DEFEITOS.map(d=>'<button type="button" class="defeito-btn'+(defeitosSel.has(d.id)?' sel':'')+'" data-defeito="'+d.id+'" aria-pressed="'+defeitosSel.has(d.id)+'"><span class="def-check">✓</span><span class="def-nome">'+d.nome+'</span><span class="def-desc">'+d.desc+'</span><span class="def-faixa">'+d.faixa+'</span><span class="def-peca">Peça sob confirmação de disponibilidade</span></button>').join('')
  +'</div>'
